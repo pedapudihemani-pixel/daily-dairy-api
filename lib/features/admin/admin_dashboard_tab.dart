@@ -209,7 +209,19 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: (r['total'] as num) > 0
+                            ? ((r['delivered'] as num) / (r['total'] as num)).clamp(0.0, 1.0)
+                            : 0.0,
+                        minHeight: 7,
+                        backgroundColor: AppColors.surfaceBg,
+                        valueColor: const AlwaysStoppedAnimation<Color>(AppColors.success),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
                       runSpacing: 6,

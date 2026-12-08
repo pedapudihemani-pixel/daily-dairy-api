@@ -29,6 +29,7 @@ class _RiderShellState extends State<RiderShell> {
   bool _syncing = false;
   bool _simulateOffline = false;
   bool _showTomorrow = false;
+  String _stopFilter = 'all'; // all | pending | done
   String? _error;
 
   String _routeDate = '';
@@ -365,6 +366,12 @@ class _RiderShellState extends State<RiderShell> {
     final deliveredCount = _stops.where((s) => s.status == 'delivered').length;
     final pendingCount = _stops.where((s) => s.status == 'pending').length;
     final notDelCount = _stops.where((s) => s.status == 'not_delivered').length;
+    final progress = _stops.isEmpty ? 0.0 : (deliveredCount + notDelCount) / _stops.length;
+    final visibleStops = switch (_stopFilter) {
+      'pending' => _stops.where((s) => s.status == 'pending').toList(),
+      'done' => _stops.where((s) => s.status != 'pending').toList(),
+      _ => _stops,
+    };
 
     return Theme(
       data: AppTheme.riderDarkTheme(),
@@ -449,7 +456,7 @@ class _RiderShellState extends State<RiderShell> {
                       const SizedBox(height: 10),
                     ],
 
-                    // KPI Row
+                    // KPI Row + Shift Progress Bar
                     Row(
                       children: [
                         Expanded(child: MetricTile(label: 'Done', value: '$deliveredCount', icon: Icons.check_circle, accentColor: AppColors.riderAccent)),
@@ -458,6 +465,35 @@ class _RiderShellState extends State<RiderShell> {
                         const SizedBox(width: 8),
                         Expanded(child: MetricTile(label: 'Missed', value: '$notDelCount', icon: Icons.cancel, accentColor: AppColors.danger)),
                       ],
+                    ),
+                    const SizedBox(height: 10),
+                    AppCard(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text('Shift Progress', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                              Text(
+                                '${(progress * 100).round()}% completed',
+                                style: const TextStyle(color: AppColors.riderAccent, fontWeight: FontWeight.w700, fontSize: 13),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: LinearProgressIndicator(
+                              value: progress,
+                              minHeight: 8,
+                              backgroundColor: AppColors.riderBg,
+                              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.riderAccent),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 14),
 
@@ -498,23 +534,44 @@ class _RiderShellState extends State<RiderShell> {
 
                     const SizedBox(height: 18),
                     SectionHeader(
-                      title: 'Ordered Stops (${_stops.length})',
+                      title: 'Ordered Stops (${visibleStops.length}/${_stops.length})',
                       subtitle: _showTomorrow
                           ? 'Preview of tomorrow\'s route (updates live with skips)'
                           : 'Tap Delivered or Not Delivered one-handed',
                     ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: Text('All (${_stops.length})'),
+                          selected: _stopFilter == 'all',
+                          onSelected: (_) => setState(() => _stopFilter = 'all'),
+                        ),
+                        ChoiceChip(
+                          label: Text('Pending ($pendingCount)'),
+                          selected: _stopFilter == 'pending',
+                          onSelected: (_) => setState(() => _stopFilter = 'pending'),
+                        ),
+                        ChoiceChip(
+                          label: Text('Completed (${deliveredCount + notDelCount})'),
+                          selected: _stopFilter == 'done',
+                          onSelected: (_) => setState(() => _stopFilter = 'done'),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 10),
 
-                    if (_stops.isEmpty)
+                    if (visibleStops.isEmpty)
                       const AppCard(
                         child: EmptyStateView(
                           icon: Icons.route,
-                          title: 'No stops on this route',
-                          message: 'All stops may have been skipped or none are assigned yet.',
+                          title: 'No stops match this filter',
+                          message: 'Switch filter or pull to refresh.',
                         ),
                       )
                     else
-                      for (final stop in _stops) ...[
+                      for (final stop in visibleStops) ...[
                         _buildStopCard(stop),
                         const SizedBox(height: 12),
                       ],

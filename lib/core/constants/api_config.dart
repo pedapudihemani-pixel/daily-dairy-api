@@ -10,7 +10,13 @@ class ApiConfig {
 
   static String get defaultBaseUrl {
     if (_envBaseUrl.isNotEmpty) return _envBaseUrl;
-    if (kIsWeb) return 'http://localhost:4000';
+    if (kIsWeb) {
+      final host = Uri.base.host;
+      if (host != 'localhost' && host != '127.0.0.1' && host.isNotEmpty) {
+        return Uri.base.origin;
+      }
+      return 'http://localhost:4000';
+    }
     if (defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.0.2.2:4000';
     }

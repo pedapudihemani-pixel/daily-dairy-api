@@ -25,6 +25,7 @@ class _ConsumerCatalogueTabState extends State<ConsumerCatalogueTab> {
   bool _loading = true;
   String? _error;
   List<ProductModel> _products = [];
+  String _selectedCategory = 'All';
 
   @override
   void initState() {
@@ -219,15 +220,40 @@ class _ConsumerCatalogueTabState extends State<ConsumerCatalogueTab> {
       );
     }
 
+    final categories = ['All', ..._products.map((p) => p.category).toSet()];
+    final filtered = _selectedCategory == 'All'
+        ? _products
+        : _products.where((p) => p.category == _selectedCategory).toList();
+
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: _products.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (context, i) {
-          final p = _products[i];
-          return AppCard(
+      child: Column(
+        children: [
+          SizedBox(
+            height: 52,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              itemCount: categories.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (_, idx) {
+                final cat = categories[idx];
+                return ChoiceChip(
+                  label: Text(cat),
+                  selected: _selectedCategory == cat,
+                  onSelected: (_) => setState(() => _selectedCategory = cat),
+                );
+              },
+            ),
+          ),
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+              itemCount: filtered.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (context, i) {
+                final p = filtered[i];
+                return AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -287,7 +313,10 @@ class _ConsumerCatalogueTabState extends State<ConsumerCatalogueTab> {
               ],
             ),
           );
-        },
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

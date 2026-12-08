@@ -1,6 +1,46 @@
+import fs from 'node:fs';
 import http from 'node:http';
-import { URL } from 'node:url';
+import path from 'node:path';
+import { fileURLToPath, URL } from 'node:url';
 import { HttpError, readJsonBody, sendJson, verifyToken } from './utils/http.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.wasm': 'application/wasm',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+};
+
+function tryServeStaticWeb(pathname, res) {
+  if (!fs.existsSync(PUBLIC_DIR)) return false;
+  const safePath = path.normalize(pathname === '/' ? '/index.html' : pathname).replace(/^(\.\.[/\\])+/, '');
+  let filePath = path.join(PUBLIC_DIR, safePath);
+  if (!filePath.startsWith(PUBLIC_DIR)) return false;
+
+  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+    // SPA fallback to index.html for client-side routes
+    filePath = path.join(PUBLIC_DIR, 'index.html');
+    if (!fs.existsSync(filePath)) return false;
+  }
+
+  const ext = path.extname(filePath).toLowerCase();
+  res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+  fs.createReadStream(filePath).pipe(res);
+  return true;
+}
 import { registerAuthRoutes } from './routes/authRoutes.js';
 import { registerConsumerRoutes } from './routes/consumerRoutes.js';
 import { registerRiderRoutes } from './routes/riderRoutes.js';
@@ -82,6 +122,9 @@ export function createAppServer(db, { getNowMs = () => Date.now() } = {}) {
       const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
       const matched = router.match(req.method, url.pathname);
       if (!matched) {
+        if (req.method === 'GET' && !url.pathname.startsWith('/api/')) {
+          if (tryServeStaticWeb(url.pathname, res)) return;
+        }
         sendJson(res, 404, { error: { code: 'NOT_FOUND', message: `Route ${req.method} ${url.pathname} not found.` } });
         return;
       }

@@ -18,6 +18,7 @@ class _AdminOpsTabState extends State<AdminOpsTab> {
   bool _loading = true;
   List<dynamic> _customers = [];
   List<dynamic> _riders = [];
+  String _searchQuery = '';
 
   @override
   void initState() {
@@ -223,8 +224,20 @@ class _AdminOpsTabState extends State<AdminOpsTab> {
             subtitle: 'Subscriptions, wallet balance, manual credits & rider routing',
           ),
           const SizedBox(height: 10),
+          TextField(
+            decoration: const InputDecoration(
+              hintText: 'Search customers by name, phone, or rider...',
+              prefixIcon: Icon(Icons.search),
+            ),
+            onChanged: (v) => setState(() => _searchQuery = v.trim().toLowerCase()),
+          ),
+          const SizedBox(height: 10),
 
-          for (final c in _customers)
+          for (final c in _customers.where((c) {
+            if (_searchQuery.isEmpty) return true;
+            final hay = '${c['name']} ${c['phone']} ${c['riderName'] ?? ''}'.toLowerCase();
+            return hay.contains(_searchQuery);
+          }))
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: AppCard(

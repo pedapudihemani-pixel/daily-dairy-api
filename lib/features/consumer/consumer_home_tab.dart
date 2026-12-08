@@ -310,12 +310,21 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
           const SizedBox(height: 10),
 
           // Streak Milestones + Empty Bottles Strip
+          _buildStreakMilestonesCard(streak),
+          const SizedBox(height: 10),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
-                const Icon(Icons.recycling, color: AppColors.primary, size: 22),
-                const SizedBox(width: 10),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.recycling, color: AppColors.primary, size: 20),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -468,6 +477,88 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
               ),
           ],
           const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStreakMilestonesCard(Map<String, dynamic> streak) {
+    final days = (streak['streakDays'] as num?)?.toInt() ?? 0;
+    final next = streak['nextMilestone'] as Map<String, dynamic>?;
+    final earned = (streak['earnedMilestones'] as List<dynamic>?) ?? [];
+    final earnedDays = earned.map((e) => (e['milestone_days'] as num?)?.toInt()).toSet();
+    final targetDays = (next?['days'] as num?)?.toInt() ?? 90;
+    final progress = (days / targetDays).clamp(0.0, 1.0);
+
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text('🔥', style: TextStyle(fontSize: 20)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  next != null
+                      ? '$days / $targetDays days to ${next['badgeName']}'
+                      : 'All Streak Milestones Unlocked!',
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                ),
+              ),
+              if (next != null)
+                Text(
+                  '+${AppFormatters.rupees((next['rewardValuePaise'] as num?)?.toInt() ?? 0)}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                    color: AppColors.secondary,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 8,
+              backgroundColor: AppColors.secondaryLight,
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.secondary),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final m in [(7, '7d Early Bird', '₹25'), (30, '30d Regular', '₹60'), (90, '90d Gold', '₹200')])
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: earnedDays.contains(m.$1) ? AppColors.successBg : AppColors.surfaceBg,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: earnedDays.contains(m.$1) ? AppColors.success : AppColors.border,
+                    ),
+                  ),
+                  child: Text(
+                    '${earnedDays.contains(m.$1) ? '✓ ' : '🔒 '}${m.$2} (${m.$3})',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: earnedDays.contains(m.$1) ? AppColors.success : AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Vacation pauses freeze your streak safely without resetting it.',
+            style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+          ),
         ],
       ),
     );
