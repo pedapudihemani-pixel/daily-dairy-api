@@ -204,6 +204,7 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                         Navigator.pop(ctx);
                         final credited = (verified['creditedPaise'] as num?)?.toInt() ?? 0;
                         final bonus = (verified['bonusPaise'] as num?)?.toInt() ?? 0;
+                        if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
@@ -215,7 +216,7 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                         widget.onRecharged();
                       } catch (e) {
                         setModalState(() => processing = false);
-                        if (!ctx.mounted) return;
+                        if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(e.toString()), backgroundColor: AppColors.danger),
                         );

@@ -112,17 +112,19 @@ class _AdminOpsTabState extends State<AdminOpsTab> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           title: Text('Assign Rider — ${cust['name']}'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: _riders
-                .map((r) => RadioListTile<String>(
-                      value: r['id'] as String,
-                      groupValue: chosen,
-                      title: Text('${r['name']}'),
-                      subtitle: Text('${r['address']}'),
-                      onChanged: (v) => setDialogState(() => chosen = v),
-                    ))
-                .toList(),
+          content: RadioGroup<String>(
+            groupValue: chosen,
+            onChanged: (v) => setDialogState(() => chosen = v),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: _riders
+                  .map((r) => RadioListTile<String>(
+                        value: r['id'] as String,
+                        title: Text('${r['name']}'),
+                        subtitle: Text('${r['address']}'),
+                      ))
+                  .toList(),
+            ),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),

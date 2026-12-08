@@ -165,11 +165,12 @@ class _ConsumerCatalogueTabState extends State<ConsumerCatalogueTab> {
                     });
                     if (!ctx.mounted) return;
                     Navigator.pop(ctx, true);
+                    if (!mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text((res['message'] as String?) ?? 'Subscribed!')),
                     );
                   } catch (e) {
-                    if (!ctx.mounted) return;
+                    if (!mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(e.toString()), backgroundColor: AppColors.danger),
                     );
