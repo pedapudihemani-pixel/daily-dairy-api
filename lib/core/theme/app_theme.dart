@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   // Royal Heritage Dairy Palette — Deep Emerald, Burnished Gold & Warm Ivory
@@ -35,9 +34,12 @@ class AppColors {
 }
 
 class AppTheme {
+  static const String fontFamily = 'PlusJakartaSans';
+
   static ThemeData lightTheme() {
     final base = ThemeData(
       useMaterial3: true,
+      fontFamily: fontFamily,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         primary: AppColors.primary,
@@ -48,24 +50,26 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.surfaceBg,
     );
 
-    final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+    final textTheme = base.textTheme.apply(
+      fontFamily: fontFamily,
       bodyColor: AppColors.textPrimary,
       displayColor: AppColors.textPrimary,
     );
 
     return base.copyWith(
       textTheme: textTheme,
-      appBarTheme: AppBarTheme(
+      appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.cardBg,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
-        shape: const Border(
+        shape: Border(
           bottom: BorderSide(color: AppColors.border, width: 1.1),
         ),
-        titleTextStyle: GoogleFonts.plusJakartaSans(
+        titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
           color: AppColors.textPrimary,
           fontSize: 18.5,
           fontWeight: FontWeight.w700,
@@ -90,7 +94,8 @@ class AppTheme {
         selectedColor: AppColors.royalGoldLight,
         side: const BorderSide(color: AppColors.border, width: 1.1),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        labelStyle: GoogleFonts.plusJakartaSans(
+        labelStyle: const TextStyle(
+          fontFamily: fontFamily,
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
@@ -102,7 +107,8 @@ class AppTheme {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           selectedBackgroundColor: AppColors.primary,
           selectedForegroundColor: Colors.white,
-          textStyle: GoogleFonts.plusJakartaSans(
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -112,7 +118,8 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.surfaceBg,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-        labelStyle: GoogleFonts.plusJakartaSans(
+        labelStyle: const TextStyle(
+          fontFamily: fontFamily,
           color: AppColors.textSecondary,
           fontWeight: FontWeight.w500,
         ),
@@ -142,7 +149,8 @@ class AppTheme {
             borderRadius: BorderRadius.circular(14),
             side: BorderSide(color: AppColors.royalGold.withValues(alpha: 0.35), width: 1),
           ),
-          textStyle: GoogleFonts.plusJakartaSans(
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
             fontSize: 15,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.2,
@@ -156,7 +164,8 @@ class AppTheme {
           minimumSize: const Size(0, 48),
           side: const BorderSide(color: AppColors.primary, width: 1.3),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: GoogleFonts.plusJakartaSans(
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -173,7 +182,8 @@ class AppTheme {
           return const IconThemeData(color: AppColors.textSecondary);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          return GoogleFonts.plusJakartaSans(
+          return TextStyle(
+            fontFamily: fontFamily,
             fontSize: 12,
             fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
             color: states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textSecondary,
@@ -187,6 +197,7 @@ class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: fontFamily,
       colorScheme: ColorScheme.fromSeed(
         brightness: Brightness.dark,
         seedColor: AppColors.riderAccent,
@@ -198,21 +209,23 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.riderBg,
     );
 
-    final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+    final textTheme = base.textTheme.apply(
+      fontFamily: fontFamily,
       bodyColor: Colors.white,
       displayColor: Colors.white,
     );
 
     return base.copyWith(
       textTheme: textTheme,
-      appBarTheme: AppBarTheme(
+      appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.riderCard,
         foregroundColor: Colors.white,
         elevation: 0,
-        shape: const Border(
+        shape: Border(
           bottom: BorderSide(color: AppColors.riderBorder, width: 1.2),
         ),
-        titleTextStyle: GoogleFonts.plusJakartaSans(
+        titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
           color: Colors.white,
           fontSize: 18.5,
           fontWeight: FontWeight.w700,
@@ -232,7 +245,8 @@ class AppTheme {
         selectedColor: AppColors.riderAccent.withValues(alpha: 0.2),
         side: const BorderSide(color: AppColors.riderBorder, width: 1.2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        labelStyle: GoogleFonts.plusJakartaSans(
+        labelStyle: const TextStyle(
+          fontFamily: fontFamily,
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: Colors.white,
@@ -244,7 +258,8 @@ class AppTheme {
           foregroundColor: const Color(0xFF062016),
           minimumSize: const Size(0, 52),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: GoogleFonts.plusJakartaSans(
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),

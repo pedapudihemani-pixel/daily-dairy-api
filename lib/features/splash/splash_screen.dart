@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_theme.dart';
 
 class RoyalSplashScreen extends StatefulWidget {
@@ -199,9 +198,10 @@ class _RoyalSplashScreenState extends State<RoyalSplashScreen>
                       opacity: _titleOpacity.value,
                       child: SlideTransition(
                         position: _titleSlide,
-                        child: Text(
+                        child: const Text(
                           'DAILY DAIRY',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(
+                            fontFamily: AppTheme.fontFamily,
                             color: Colors.white,
                             fontSize: 31,
                             fontWeight: FontWeight.w800,
@@ -258,10 +258,11 @@ class _RoyalSplashScreenState extends State<RoyalSplashScreen>
                     // Tagline
                     Opacity(
                       opacity: _taglineOpacity.value,
-                      child: Text(
+                      child: const Text(
                         'PURE FARM MILK  •  DELIVERED BY 7 AM',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(
+                          fontFamily: AppTheme.fontFamily,
                           color: AppColors.royalGold,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -299,7 +300,8 @@ class _RoyalSplashScreenState extends State<RoyalSplashScreen>
                           const SizedBox(height: 14),
                           Text(
                             'BENGALURU MORNING DELIVERY',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
                               color: Colors.white.withValues(alpha: 0.45),
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
