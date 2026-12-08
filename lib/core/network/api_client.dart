@@ -1,0 +1,117 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+class ApiException implements Exception {
+  final int statusCode;
+  final String code;
+  final String message;
+
+  const ApiException({
+    required this.statusCode,
+    required this.code,
+    required this.message,
+  });
+
+  @override
+  String toString() => message;
+}
+
+class ApiClient {
+  String baseUrl;
+  String? _token;
+  int serverClockOffsetMs = 0;
+  final http.Client _http;
+
+  ApiClient({required this.baseUrl, http.Client? client})
+      : _http = client ?? http.Client();
+
+  String? get token => _token;
+
+  void setToken(String? token) {
+    _token = token;
+  }
+
+  void setBaseUrl(String url) {
+    baseUrl = url.trim().replaceAll(RegExp(r'/+$'), '');
+  }
+
+  Map<String, String> _headers() {
+    final map = <String, String>{
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    };
+    if (_token != null && _token!.isNotEmpty) {
+      map['Authorization'] = 'Bearer $_token';
+    }
+    return map;
+  }
+
+  Uri _uri(String path, [Map<String, String>? query]) {
+    final parsed = Uri.parse('$baseUrl$path');
+    if (query == null || query.isEmpty) return parsed;
+    return parsed.replace(queryParameters: {...parsed.queryParameters, ...query});
+  }
+
+  Future<Map<String, dynamic>> get(String path, {Map<String, String>? query}) async {
+    final resp = await _http
+        .get(_uri(path, query), headers: _headers())
+        .timeout(const Duration(seconds: 15));
+    return _handleResponse(resp);
+  }
+
+  Future<Map<String, dynamic>> post(String path, [Map<String, dynamic>? body]) async {
+    final resp = await _http
+        .post(_uri(path), headers: _headers(), body: jsonEncode(body ?? {}))
+        .timeout(const Duration(seconds: 15));
+    return _handleResponse(resp);
+  }
+
+  Future<Map<String, dynamic>> put(String path, [Map<String, dynamic>? body]) async {
+    final resp = await _http
+        .put(_uri(path), headers: _headers(), body: jsonEncode(body ?? {}))
+        .timeout(const Duration(seconds: 15));
+    return _handleResponse(resp);
+  }
+
+  Future<Map<String, dynamic>> patch(String path, [Map<String, dynamic>? body]) async {
+    final resp = await _http
+        .patch(_uri(path), headers: _headers(), body: jsonEncode(body ?? {}))
+        .timeout(const Duration(seconds: 15));
+    return _handleResponse(resp);
+  }
+
+  Map<String, dynamic> _handleResponse(http.Response resp) {
+    // Track server clock offset to protect offline sync timestamps
+    final serverTimeHeader = resp.headers['x-server-time-ms'];
+    if (serverTimeHeader != null) {
+      final serverMs = int.tryParse(serverTimeHeader);
+      if (serverMs != null) {
+        serverClockOffsetMs = serverMs - DateTime.now().millisecondsSinceEpoch;
+      }
+    }
+
+    Map<String, dynamic> decoded = {};
+    if (resp.body.isNotEmpty) {
+      try {
+        final raw = jsonDecode(resp.body);
+        if (raw is Map<String, dynamic>) {
+          decoded = raw;
+        }
+      } catch (_) {
+        // Non-JSON response
+      }
+    }
+
+    if (resp.statusCode >= 200 && resp.statusCode < 300) {
+      return decoded;
+    }
+
+    final err = decoded['error'];
+    final code = err is Map ? (err['code']?.toString() ?? 'API_ERROR') : 'HTTP_${resp.statusCode}';
+    final message = err is Map
+        ? (err['message']?.toString() ?? 'Request failed (${resp.statusCode})')
+        : 'Request failed (${resp.statusCode})';
+
+    throw ApiException(statusCode: resp.statusCode, code: code, message: message);
+  }
+}
