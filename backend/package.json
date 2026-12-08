@@ -1,0 +1,16 @@
+{
+  "name": "daily-dairy-backend",
+  "version": "1.0.0",
+  "description": "Shared REST API backend for Daily Dairy (Consumer, Rider, Admin) using Node.js 24 & built-in SQLite",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test test/*.test.js",
+    "seed": "node src/db/seedCli.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
