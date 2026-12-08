@@ -85,16 +85,21 @@ class _AdminShellState extends State<AdminShell> {
           : IndexedStack(index: _index, children: tabs),
       bottomNavigationBar: isWide
           ? null
-          : NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: (i) => setState(() => _index = i),
-              destinations: destinations
-                  .map((d) => NavigationDestination(
-                        icon: Icon(d.$1),
-                        selectedIcon: Icon(d.$2),
-                        label: d.$3,
-                      ))
-                  .toList(),
+          : Container(
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: Color(0xFFE2DAC9), width: 1.1)),
+              ),
+              child: NavigationBar(
+                selectedIndex: _index,
+                onDestinationSelected: (i) => setState(() => _index = i),
+                destinations: destinations
+                    .map((d) => NavigationDestination(
+                          icon: Icon(d.$1),
+                          selectedIcon: Icon(d.$2),
+                          label: d.$3,
+                        ))
+                    .toList(),
+              ),
             ),
     );
   }

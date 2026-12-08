@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   // Royal Heritage Dairy Palette — Deep Emerald, Burnished Gold & Warm Ivory
@@ -12,7 +13,8 @@ class AppColors {
 
   static const Color surfaceBg = Color(0xFFFBF9F5);
   static const Color cardBg = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFE8E2D5);
+  static const Color border = Color(0xFFE2DAC9);
+  static const Color borderStrong = Color(0xFFD0C4AC);
   static const Color textPrimary = Color(0xFF15221C);
   static const Color textSecondary = Color(0xFF5D6A63);
 
@@ -28,7 +30,7 @@ class AppColors {
   // Rider high-contrast dark mode (5:00 AM routes)
   static const Color riderBg = Color(0xFF0A1310);
   static const Color riderCard = Color(0xFF12211B);
-  static const Color riderBorder = Color(0xFF233A30);
+  static const Color riderBorder = Color(0xFF284237);
   static const Color riderAccent = Color(0xFF34D399);
 }
 
@@ -46,45 +48,89 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.surfaceBg,
     );
 
+    final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+      bodyColor: AppColors.textPrimary,
+      displayColor: AppColors.textPrimary,
+    );
+
     return base.copyWith(
-      appBarTheme: const AppBarTheme(
+      textTheme: textTheme,
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.cardBg,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
-        scrolledUnderElevation: 0.5,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
-        titleTextStyle: TextStyle(
+        shape: const Border(
+          bottom: BorderSide(color: AppColors.border, width: 1.1),
+        ),
+        titleTextStyle: GoogleFonts.plusJakartaSans(
           color: AppColors.textPrimary,
           fontSize: 18.5,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.2,
         ),
       ),
+      dividerTheme: const DividerThemeData(
+        color: AppColors.border,
+        thickness: 1.1,
+      ),
       cardTheme: CardThemeData(
         color: AppColors.cardBg,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppColors.border),
+          side: const BorderSide(color: AppColors.border, width: 1.2),
         ),
         margin: EdgeInsets.zero,
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.cardBg,
+        selectedColor: AppColors.royalGoldLight,
+        side: const BorderSide(color: AppColors.border, width: 1.1),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        labelStyle: GoogleFonts.plusJakartaSans(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          side: const BorderSide(color: AppColors.borderStrong, width: 1.1),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          selectedBackgroundColor: AppColors.primary,
+          selectedForegroundColor: Colors.white,
+          textStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surfaceBg,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        labelStyle: GoogleFonts.plusJakartaSans(
+          color: AppColors.textSecondary,
+          fontWeight: FontWeight.w500,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: const BorderSide(color: AppColors.borderStrong, width: 1.2),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: const BorderSide(color: AppColors.borderStrong, width: 1.2),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.danger, width: 1.4),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -92,8 +138,15 @@ class AppTheme {
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           minimumSize: const Size(0, 50),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: 0.2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: AppColors.royalGold.withValues(alpha: 0.35), width: 1),
+          ),
+          textStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.2,
+          ),
           elevation: 0,
         ),
       ),
@@ -101,14 +154,18 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary,
           minimumSize: const Size(0, 48),
-          side: const BorderSide(color: AppColors.primary, width: 1.2),
+          side: const BorderSide(color: AppColors.primary, width: 1.3),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          textStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.cardBg,
         indicatorColor: AppColors.royalGoldLight,
+        surfaceTintColor: Colors.transparent,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const IconThemeData(color: AppColors.primary);
@@ -116,7 +173,7 @@ class AppTheme {
           return const IconThemeData(color: AppColors.textSecondary);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          return TextStyle(
+          return GoogleFonts.plusJakartaSans(
             fontSize: 12,
             fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
             color: states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textSecondary,
@@ -141,12 +198,21 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.riderBg,
     );
 
+    final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+      bodyColor: Colors.white,
+      displayColor: Colors.white,
+    );
+
     return base.copyWith(
-      appBarTheme: const AppBarTheme(
+      textTheme: textTheme,
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.riderCard,
         foregroundColor: Colors.white,
         elevation: 0,
-        titleTextStyle: TextStyle(
+        shape: const Border(
+          bottom: BorderSide(color: AppColors.riderBorder, width: 1.2),
+        ),
+        titleTextStyle: GoogleFonts.plusJakartaSans(
           color: Colors.white,
           fontSize: 18.5,
           fontWeight: FontWeight.w700,
@@ -157,9 +223,20 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppColors.riderBorder),
+          side: const BorderSide(color: AppColors.riderBorder, width: 1.2),
         ),
         margin: EdgeInsets.zero,
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.riderCard,
+        selectedColor: AppColors.riderAccent.withValues(alpha: 0.2),
+        side: const BorderSide(color: AppColors.riderBorder, width: 1.2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        labelStyle: GoogleFonts.plusJakartaSans(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -167,7 +244,10 @@ class AppTheme {
           foregroundColor: const Color(0xFF062016),
           minimumSize: const Size(0, 52),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          textStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
           elevation: 0,
         ),
       ),
