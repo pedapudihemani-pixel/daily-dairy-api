@@ -53,6 +53,7 @@ class ProductModel {
   final int pricePaise;
   final String category;
   final String imageEmoji;
+  final String imageUrl;
   final String description;
   final bool isActive;
 
@@ -63,6 +64,7 @@ class ProductModel {
     required this.pricePaise,
     required this.category,
     required this.imageEmoji,
+    this.imageUrl = '',
     required this.description,
     required this.isActive,
   });
@@ -74,6 +76,7 @@ class ProductModel {
         pricePaise: (j['price_paise'] as num).toInt(),
         category: (j['category'] as String?) ?? 'Milk',
         imageEmoji: (j['image_emoji'] as String?) ?? '🥛',
+        imageUrl: (j['image_url'] as String?) ?? '',
         description: (j['description'] as String?) ?? '',
         isActive: (j['is_active'] as num?) == 1 || j['is_active'] == true,
       );

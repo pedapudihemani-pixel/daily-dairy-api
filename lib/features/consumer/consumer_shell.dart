@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../state/app_controller.dart';
+import '../../widgets/confirm_logout_dialog.dart';
+import '../../widgets/royal_background.dart';
 import 'consumer_home_tab.dart';
 import 'consumer_catalogue_tab.dart';
 import 'consumer_calendar_tab.dart';
@@ -81,11 +83,13 @@ class _ConsumerShellState extends State<ConsumerShell> {
           IconButton(
             tooltip: 'Sign out',
             icon: const Icon(Icons.logout),
-            onPressed: widget.app.logout,
+            onPressed: () => showConfirmLogoutDialog(context, onConfirm: widget.app.logout),
           ),
         ],
       ),
-      body: IndexedStack(index: _index, children: tabs),
+      body: RoyalBackground(
+        child: IndexedStack(index: _index, children: tabs),
+      ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: Color(0xFFE2DAC9), width: 1.1)),

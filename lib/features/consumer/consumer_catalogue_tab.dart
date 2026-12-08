@@ -78,7 +78,12 @@ class _ConsumerCatalogueTabState extends State<ConsumerCatalogueTab> {
             children: [
               Row(
                 children: [
-                  ProductAvatar(category: product.category, productName: product.name, size: 46),
+                  ProductAvatar(
+                    category: product.category,
+                    productName: product.name,
+                    imageUrl: product.imageUrl,
+                    size: 46,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -264,7 +269,8 @@ class _ConsumerCatalogueTabState extends State<ConsumerCatalogueTab> {
                     ProductAvatar(
                       category: p.category,
                       productName: p.name,
-                      size: 52,
+                      imageUrl: p.imageUrl,
+                      size: 64,
                     ),
                     const SizedBox(width: 12),
                     Expanded(

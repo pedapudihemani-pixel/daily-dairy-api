@@ -91,15 +91,33 @@ export function registerAdminRoutes(router) {
 
   router.post('/api/admin/products', ({ db, user, body, nowMs }) => {
     requireAdmin(user);
-    const { name, unit, pricePaise, category = 'Milk', imageEmoji = '🥛', description = '' } = body;
+    const {
+      name,
+      unit,
+      pricePaise,
+      category = 'Milk',
+      imageEmoji = '🥛',
+      imageUrl = '',
+      description = '',
+    } = body;
     if (!name || !unit || !Number.isInteger(Number(pricePaise)) || Number(pricePaise) <= 0) {
       throw new HttpError(400, 'INVALID_PRODUCT', 'name, unit, and positive integer pricePaise are required.');
     }
     const id = generateId('prod');
     db.prepare(`
-      INSERT INTO products (id, name, unit, price_paise, category, image_emoji, description, is_active, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
-    `).run(id, String(name).trim(), String(unit).trim(), Number(pricePaise), category, imageEmoji, description, formatIstDateTime(nowMs));
+      INSERT INTO products (id, name, unit, price_paise, category, image_emoji, image_url, description, is_active, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+    `).run(
+      id,
+      String(name).trim(),
+      String(unit).trim(),
+      Number(pricePaise),
+      category,
+      imageEmoji,
+      String(imageUrl || '').trim(),
+      description,
+      formatIstDateTime(nowMs),
+    );
     return { product: db.prepare('SELECT * FROM products WHERE id = ?').get(id) };
   });
 
@@ -113,11 +131,12 @@ export function registerAdminRoutes(router) {
     const pricePaise = body.pricePaise !== undefined ? Number(body.pricePaise) : existing.price_paise;
     const isActive = body.isActive !== undefined ? (body.isActive ? 1 : 0) : existing.is_active;
     const description = body.description !== undefined ? String(body.description) : existing.description;
+    const imageUrl = body.imageUrl !== undefined ? String(body.imageUrl).trim() : (existing.image_url || '');
 
     db.prepare(`
-      UPDATE products SET name = ?, unit = ?, price_paise = ?, is_active = ?, description = ?
+      UPDATE products SET name = ?, unit = ?, price_paise = ?, is_active = ?, description = ?, image_url = ?
       WHERE id = ?
-    `).run(name, unit, pricePaise, isActive, description, params.id);
+    `).run(name, unit, pricePaise, isActive, description, imageUrl, params.id);
     return { product: db.prepare('SELECT * FROM products WHERE id = ?').get(params.id) };
   });
 

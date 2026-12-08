@@ -42,6 +42,7 @@ export function createDatabase(dbPath = ':memory:') {
       price_paise INTEGER NOT NULL,
       category TEXT NOT NULL DEFAULT 'Milk',
       image_emoji TEXT NOT NULL DEFAULT '🥛',
+      image_url TEXT DEFAULT '',
       description TEXT DEFAULT '',
       is_active INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL
@@ -185,6 +186,13 @@ export function createDatabase(dbPath = ':memory:') {
       resolved_at TEXT
     );
   `);
+
+  // Safe migration for existing SQLite databases created before image_url was added
+  try {
+    db.exec("ALTER TABLE products ADD COLUMN image_url TEXT DEFAULT '';");
+  } catch {
+    // Column already exists
+  }
 
   return db;
 }

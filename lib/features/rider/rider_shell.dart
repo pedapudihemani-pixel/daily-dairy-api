@@ -8,9 +8,11 @@ import '../../core/utils/formatters.dart';
 import '../../models/models.dart';
 import '../../state/app_controller.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/confirm_logout_dialog.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/info_banner.dart';
 import '../../widgets/metric_tile.dart';
+import '../../widgets/royal_background.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/status_badge.dart';
 
@@ -439,13 +441,14 @@ class _RiderShellState extends State<RiderShell> {
           IconButton(
             tooltip: 'Sign out',
             icon: const Icon(Icons.logout),
-            onPressed: widget.app.logout,
+            onPressed: () => showConfirmLogoutDialog(context, onConfirm: widget.app.logout),
           ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
+      body: RoyalBackground(
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : RefreshIndicator(
               onRefresh: _loadRoute,
               child: ListView(
                 padding: const EdgeInsets.all(16),
@@ -640,6 +643,7 @@ class _RiderShellState extends State<RiderShell> {
                 ],
               ),
             ),
+      ),
     );
   }
 
