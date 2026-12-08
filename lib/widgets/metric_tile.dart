@@ -20,8 +20,7 @@ class MetricTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = accentColor ?? (isDark ? AppColors.riderAccent : AppColors.primary);
+    final accent = accentColor ?? AppColors.primary;
 
     return AppCard(
       padding: const EdgeInsets.all(14),
@@ -34,7 +33,7 @@ class MetricTile extends StatelessWidget {
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppTheme.radius),
                 ),
                 child: Icon(icon, size: 18, color: accent),
               ),
@@ -44,10 +43,10 @@ class MetricTile extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white70 : AppColors.textSecondary,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -56,10 +55,10 @@ class MetricTile extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             value,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 21,
               fontWeight: FontWeight.w800,
-              color: isDark ? Colors.white : AppColors.textPrimary,
+              color: AppColors.textPrimary,
               letterSpacing: -0.4,
             ),
           ),
@@ -69,9 +68,9 @@ class MetricTile extends StatelessWidget {
               subtitle!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 11.5,
-                color: isDark ? Colors.white60 : AppColors.textSecondary,
+                color: AppColors.textSecondary,
               ),
             ),
           ],

@@ -19,7 +19,6 @@ class EmptyStateView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
@@ -29,25 +28,25 @@ class EmptyStateView extends StatelessWidget {
             Icon(
               icon,
               size: 48,
-              color: isDark ? Colors.white38 : AppColors.textSecondary.withValues(alpha: 0.5),
+              color: AppColors.textSecondary.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 12),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : AppColors.textPrimary,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 13.5,
-                color: isDark ? Colors.white70 : AppColors.textSecondary,
+                color: AppColors.textSecondary,
               ),
             ),
             if (actionLabel != null && onAction != null) ...[

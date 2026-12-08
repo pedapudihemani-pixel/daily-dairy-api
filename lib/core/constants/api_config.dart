@@ -18,15 +18,18 @@ class ApiConfig {
       return 'http://localhost:4000';
     }
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:4000';
+      // Uses 127.0.0.1:4000 (works via adb reverse on USB phones);
+      // ApiClient automatically falls back to 10.0.2.2 (emulator) if needed.
+      return 'http://127.0.0.1:4000';
     }
     return 'http://localhost:4000';
   }
 
   static Future<String> loadBaseUrl() async {
+    if (_envBaseUrl.isNotEmpty) return _envBaseUrl;
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(_prefKey);
-    if (saved != null && saved.trim().isNotEmpty) {
+    if (saved != null && saved.trim().isNotEmpty && !saved.contains('10.0.2.2')) {
       return saved.trim();
     }
     return defaultBaseUrl;

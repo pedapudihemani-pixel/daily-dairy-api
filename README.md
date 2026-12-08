@@ -75,8 +75,12 @@ flutter run -d chrome
 flutter build apk --release --dart-define=API_BASE_URL=https://your-hosted-api.onrender.com
 ```
 
-### 4. Hosting the Backend (Render / Railway / Docker)
-`backend/render.yaml` and `backend/Dockerfile` are included. Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` in your host's environment variables.
+### 4. Hosting the Backend + Web Admin Panel (Render / Railway / Docker)
+`backend/render.yaml` and `backend/Dockerfile` are included. Deploying `backend/` to Render Free Tier automatically serves:
+- **REST API**: `https://<your-service>.onrender.com/api/*`
+- **Dedicated Web Admin Panel URL**: `https://<your-service>.onrender.com/admin` (also available locally at `http://localhost:4000/admin`)
+
+Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` in your host's environment variables.
 
 ---
 

@@ -46,7 +46,6 @@ class _RiderShellState extends State<RiderShell> {
   }
 
   String _tomorrowDateStr() {
-    // IST tomorrow approximation for query toggle
     final istNow = DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30));
     final tmrw = istNow.add(const Duration(days: 1));
     return '${tmrw.year}-${tmrw.month.toString().padLeft(2, '0')}-${tmrw.day.toString().padLeft(2, '0')}';
@@ -71,7 +70,6 @@ class _RiderShellState extends State<RiderShell> {
         setState(() => _loading = false);
         return;
       } catch (e) {
-        // Fallback to cached route if network is down
         final cached = await _queue.getCachedRouteJson();
         if (cached != null && !_showTomorrow) {
           _applyRouteJson(cached);
@@ -150,16 +148,22 @@ class _RiderShellState extends State<RiderShell> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Confirm Delivery — ${stop.customerName}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              Text(
+                'Confirm Delivery — ${stop.customerName}',
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 6),
-              Text(stop.items.map((i) => '${i.quantity}x ${i.name}').join(', '), style: const TextStyle(color: Colors.white70)),
-              const SizedBox(height: 14),
+              Text(
+                stop.items.map((i) => '${i.quantity}x ${i.name}').join(', '),
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 16),
               const Text('Proof of Delivery', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               SegmentedButton<String>(
                 segments: const [
                   ButtonSegment(value: 'gps', icon: Icon(Icons.my_location, size: 16), label: Text('GPS + Time')),
-                  ButtonSegment(value: 'photo', icon: Icon(Icons.camera_alt, size: 16), label: Text('Door Photo')),
+                  ButtonSegment(value: 'photo', icon: Icon(Icons.camera_alt_outlined, size: 16), label: Text('Door Photo')),
                 ],
                 selected: {proofType},
                 onSelectionChanged: (s) => setModalState(() => proofType = s.first),
@@ -191,7 +195,7 @@ class _RiderShellState extends State<RiderShell> {
               const SizedBox(height: 18),
               ElevatedButton.icon(
                 onPressed: () => Navigator.pop(ctx, true),
-                icon: const Icon(Icons.check_circle),
+                icon: const Icon(Icons.check_circle_outline),
                 label: const Text('Mark Delivered'),
               ),
             ],
@@ -233,18 +237,24 @@ class _RiderShellState extends State<RiderShell> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Not Delivered — ${stop.customerName}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            Text(
+              'Not Delivered — ${stop.customerName}',
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 6),
-            const Text('Customer wallet will NOT be charged. Select a reason:', style: TextStyle(color: Colors.white70)),
+            const Text(
+              'Customer wallet will not be charged. Select a reason:',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
             const SizedBox(height: 14),
             for (final r in reasons)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 50),
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: AppColors.riderBorder),
+                    minimumSize: const Size(double.infinity, 48),
+                    foregroundColor: AppColors.textPrimary,
+                    side: const BorderSide(color: AppColors.borderStrong),
                   ),
                   onPressed: () => Navigator.pop(ctx, r),
                   child: Text(r),
@@ -287,14 +297,12 @@ class _RiderShellState extends State<RiderShell> {
       );
       await _loadRoute();
     } on ApiException catch (e) {
-      // Server-side business rejection (e.g. 7:00 AM IST lockout) — do NOT queue
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.message), backgroundColor: AppColors.danger),
       );
       await _loadRoute();
     } catch (_) {
-      // Network failure — queue offline seamlessly!
       await _enqueueOffline(stop, action);
     }
   }
@@ -373,213 +381,265 @@ class _RiderShellState extends State<RiderShell> {
       _ => _stops,
     };
 
-    return Theme(
-      data: AppTheme.riderDarkTheme(),
-      child: Scaffold(
-        appBar: AppBar(
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(widget.app.currentUser?.name ?? 'Rider Route', style: const TextStyle(fontSize: 17)),
-              Text(
-                _routeDate.isNotEmpty ? 'Route: ${AppFormatters.shortDate(_routeDate)}' : 'Morning Route',
-                style: const TextStyle(fontSize: 12, color: Colors.white70),
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.royalGold, width: 1.2),
               ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                setState(() => _showTomorrow = !_showTomorrow);
-                _loadRoute();
-              },
-              child: Text(_showTomorrow ? 'Today' : 'Tomorrow'),
+              child: const Icon(Icons.water_drop_rounded, color: AppColors.royalGold, size: 16),
             ),
-            IconButton(
-              tooltip: _simulateOffline ? 'Go Online' : 'Simulate Offline',
-              icon: Icon(
-                _simulateOffline ? Icons.wifi_off : Icons.wifi,
-                color: _simulateOffline ? AppColors.warning : AppColors.riderAccent,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.app.currentUser?.name ?? 'Rider Route',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    _routeDate.isNotEmpty ? AppFormatters.shortDate(_routeDate) : 'Morning Route',
+                    style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                  ),
+                ],
               ),
-              onPressed: () {
-                setState(() => _simulateOffline = !_simulateOffline);
-                if (!_simulateOffline && _pendingQueue.isNotEmpty) {
-                  _syncOfflineQueue();
-                } else {
-                  _loadRoute();
-                }
-              },
-            ),
-            IconButton(
-              tooltip: 'Sign out',
-              icon: const Icon(Icons.logout),
-              onPressed: widget.app.logout,
             ),
           ],
         ),
-        body: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : RefreshIndicator(
-                onRefresh: _loadRoute,
-                child: ListView(
-                  padding: const EdgeInsets.all(14),
-                  children: [
-                    // Offline Queue Banner
-                    if (_simulateOffline || _pendingQueue.isNotEmpty) ...[
-                      InfoBanner.warning(
-                        title: _simulateOffline ? 'Offline Mode Active' : '${_pendingQueue.length} Action(s) Queued Offline',
-                        message: _simulateOffline
-                            ? 'Mark stops normally — actions queue locally with unique idempotency keys.'
-                            : 'Tap Sync Now to upload queued deliveries without duplicates.',
-                        trailing: _pendingQueue.isNotEmpty && !_simulateOffline
-                            ? ElevatedButton(
-                                style: ElevatedButton.styleFrom(minimumSize: const Size(84, 38)),
-                                onPressed: _syncing ? null : _syncOfflineQueue,
-                                child: Text(_syncing ? '...' : 'Sync'),
-                              )
-                            : null,
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-
-                    // 7:00 AM IST Lockout Banner
-                    if (_isLockedOut && !_showTomorrow) ...[
-                      InfoBanner.danger(
-                        title: 'Delivery Lockout Active (Past $_lockoutTime IST)',
-                        message: 'Server-enforced lockout: remaining open stops are marked "Missed delivery window" with ₹0 charge.',
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-
-                    if (_error != null) ...[
-                      InfoBanner.info(title: 'Sync Notice', message: _error!),
-                      const SizedBox(height: 10),
-                    ],
-
-                    // KPI Row + Shift Progress Bar
-                    Row(
-                      children: [
-                        Expanded(child: MetricTile(label: 'Done', value: '$deliveredCount', icon: Icons.check_circle, accentColor: AppColors.riderAccent)),
-                        const SizedBox(width: 8),
-                        Expanded(child: MetricTile(label: 'Left', value: '$pendingCount', icon: Icons.schedule, accentColor: AppColors.info)),
-                        const SizedBox(width: 8),
-                        Expanded(child: MetricTile(label: 'Missed', value: '$notDelCount', icon: Icons.cancel, accentColor: AppColors.danger)),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    AppCard(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text('Shift Progress', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                              Text(
-                                '${(progress * 100).round()}% completed',
-                                style: const TextStyle(color: AppColors.riderAccent, fontWeight: FontWeight.w700, fontSize: 13),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: LinearProgressIndicator(
-                              value: progress,
-                              minHeight: 8,
-                              backgroundColor: AppColors.riderBg,
-                              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.riderAccent),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Hub Load Summary at Shift Start
-                    AppCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SectionHeader(
-                            title: 'Hub Load Summary',
-                            subtitle: 'Total units to pick up before leaving hub',
-                          ),
-                          const SizedBox(height: 10),
-                          if (_loadSummary.isEmpty)
-                            const Text('No items scheduled for this date.', style: TextStyle(color: Colors.white60))
-                          else
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: _loadSummary
-                                  .map((item) => Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.riderBg,
-                                          borderRadius: BorderRadius.circular(6),
-                                          border: Border.all(color: AppColors.riderBorder),
-                                        ),
-                                        child: Text(
-                                          '${item['quantity']} × ${item['name']} (${item['unit']})',
-                                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                                        ),
-                                      ))
-                                  .toList(),
-                            ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 18),
-                    SectionHeader(
-                      title: 'Ordered Stops (${visibleStops.length}/${_stops.length})',
-                      subtitle: _showTomorrow
-                          ? 'Preview of tomorrow\'s route (updates live with skips)'
-                          : 'Tap Delivered or Not Delivered one-handed',
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        ChoiceChip(
-                          label: Text('All (${_stops.length})'),
-                          selected: _stopFilter == 'all',
-                          onSelected: (_) => setState(() => _stopFilter = 'all'),
-                        ),
-                        ChoiceChip(
-                          label: Text('Pending ($pendingCount)'),
-                          selected: _stopFilter == 'pending',
-                          onSelected: (_) => setState(() => _stopFilter = 'pending'),
-                        ),
-                        ChoiceChip(
-                          label: Text('Completed (${deliveredCount + notDelCount})'),
-                          selected: _stopFilter == 'done',
-                          onSelected: (_) => setState(() => _stopFilter = 'done'),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-
-                    if (visibleStops.isEmpty)
-                      const AppCard(
-                        child: EmptyStateView(
-                          icon: Icons.route,
-                          title: 'No stops match this filter',
-                          message: 'Switch filter or pull to refresh.',
-                        ),
-                      )
-                    else
-                      for (final stop in visibleStops) ...[
-                        _buildStopCard(stop),
-                        const SizedBox(height: 12),
-                      ],
-                    const SizedBox(height: 24),
-                  ],
-                ),
-              ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              setState(() => _showTomorrow = !_showTomorrow);
+              _loadRoute();
+            },
+            child: Text(_showTomorrow ? 'Today' : 'Tomorrow'),
+          ),
+          IconButton(
+            tooltip: _simulateOffline ? 'Go Online' : 'Offline Mode',
+            icon: Icon(
+              _simulateOffline ? Icons.wifi_off_rounded : Icons.wifi_rounded,
+              color: _simulateOffline ? AppColors.warning : AppColors.primary,
+            ),
+            onPressed: () {
+              setState(() => _simulateOffline = !_simulateOffline);
+              if (!_simulateOffline && _pendingQueue.isNotEmpty) {
+                _syncOfflineQueue();
+              } else {
+                _loadRoute();
+              }
+            },
+          ),
+          IconButton(
+            tooltip: 'Sign out',
+            icon: const Icon(Icons.logout),
+            onPressed: widget.app.logout,
+          ),
+        ],
       ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: _loadRoute,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  // Offline Queue Banner
+                  if (_simulateOffline || _pendingQueue.isNotEmpty) ...[
+                    InfoBanner.warning(
+                      title: _simulateOffline ? 'Offline Mode Active' : '${_pendingQueue.length} Action(s) Queued Offline',
+                      message: _simulateOffline
+                          ? 'Mark stops normally — actions queue locally and sync without duplicates.'
+                          : 'Tap Sync to upload queued deliveries.',
+                      trailing: _pendingQueue.isNotEmpty && !_simulateOffline
+                          ? ElevatedButton(
+                              style: ElevatedButton.styleFrom(minimumSize: const Size(76, 38)),
+                              onPressed: _syncing ? null : _syncOfflineQueue,
+                              child: Text(_syncing ? '...' : 'Sync'),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
+                  // 7:00 AM IST Lockout Banner
+                  if (_isLockedOut && !_showTomorrow) ...[
+                    InfoBanner.danger(
+                      title: 'Delivery Lockout Active (Past $_lockoutTime IST)',
+                      message: 'Remaining open stops are auto-marked "Missed delivery window" with ₹0 charge.',
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
+                  if (_error != null) ...[
+                    InfoBanner.info(title: 'Sync Notice', message: _error!),
+                    const SizedBox(height: 12),
+                  ],
+
+                  // Royal Emerald Shift Progress Hero Card
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF15533E), AppColors.primary, AppColors.primaryDark],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppColors.royalGold.withValues(alpha: 0.55),
+                        width: 1.2,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              _showTomorrow ? 'TOMORROW ROUTE PREVIEW' : 'MORNING SHIFT PROGRESS',
+                              style: const TextStyle(
+                                color: AppColors.royalGold,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.2,
+                              ),
+                            ),
+                            Text(
+                              '${(progress * 100).round()}%',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: LinearProgressIndicator(
+                            value: progress,
+                            minHeight: 8,
+                            backgroundColor: Colors.white.withValues(alpha: 0.16),
+                            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.royalGold),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '$deliveredCount delivered  •  $pendingCount remaining  •  $notDelCount missed',
+                          style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // KPI Row
+                  Row(
+                    children: [
+                      Expanded(child: MetricTile(label: 'Done', value: '$deliveredCount', icon: Icons.check_circle_outline, accentColor: AppColors.success)),
+                      const SizedBox(width: 8),
+                      Expanded(child: MetricTile(label: 'Pending', value: '$pendingCount', icon: Icons.schedule, accentColor: AppColors.info)),
+                      const SizedBox(width: 8),
+                      Expanded(child: MetricTile(label: 'Missed', value: '$notDelCount', icon: Icons.cancel_outlined, accentColor: AppColors.danger)),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Hub Load Summary
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SectionHeader(
+                          title: 'Hub Load Summary',
+                          subtitle: 'Total units to pick up before shift start',
+                        ),
+                        const SizedBox(height: 10),
+                        if (_loadSummary.isEmpty)
+                          const Text('No items scheduled for this date.', style: TextStyle(color: AppColors.textSecondary))
+                        else
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: _loadSummary
+                                .map((item) => Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.royalGoldLight,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(color: AppColors.royalGold.withValues(alpha: 0.45)),
+                                      ),
+                                      child: Text(
+                                        '${item['quantity']} × ${item['name']} (${item['unit']})',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 12.5,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ))
+                                .toList(),
+                          ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+                  SectionHeader(
+                    title: 'Ordered Stops (${visibleStops.length}/${_stops.length})',
+                    subtitle: _showTomorrow
+                        ? 'Updates live when customers skip before cutoff'
+                        : 'Mark Delivered or Not Delivered at each doorstep',
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      ChoiceChip(
+                        label: Text('All (${_stops.length})'),
+                        selected: _stopFilter == 'all',
+                        onSelected: (_) => setState(() => _stopFilter = 'all'),
+                      ),
+                      ChoiceChip(
+                        label: Text('Pending ($pendingCount)'),
+                        selected: _stopFilter == 'pending',
+                        onSelected: (_) => setState(() => _stopFilter = 'pending'),
+                      ),
+                      ChoiceChip(
+                        label: Text('Completed (${deliveredCount + notDelCount})'),
+                        selected: _stopFilter == 'done',
+                        onSelected: (_) => setState(() => _stopFilter = 'done'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  if (visibleStops.isEmpty)
+                    const AppCard(
+                      child: EmptyStateView(
+                        icon: Icons.route_outlined,
+                        title: 'No stops match this filter',
+                        message: 'Switch filter or pull to refresh.',
+                      ),
+                    )
+                  else
+                    for (final stop in visibleStops) ...[
+                      _buildStopCard(stop),
+                      const SizedBox(height: 12),
+                    ],
+                  const SizedBox(height: 24),
+                ],
+              ),
+            ),
     );
   }
 
@@ -589,28 +649,37 @@ class _RiderShellState extends State<RiderShell> {
 
     return AppCard(
       borderColor: stop.status == 'delivered'
-          ? AppColors.riderAccent.withValues(alpha: 0.5)
+          ? AppColors.success.withValues(alpha: 0.45)
           : stop.status == 'not_delivered'
-              ? AppColors.danger.withValues(alpha: 0.5)
-              : AppColors.riderBorder,
+              ? AppColors.danger.withValues(alpha: 0.45)
+              : AppColors.border,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 15,
-                backgroundColor: AppColors.riderAccent.withValues(alpha: 0.18),
+              Container(
+                width: 30,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 child: Text(
                   '${stop.stopOrder}',
-                  style: const TextStyle(color: AppColors.riderAccent, fontWeight: FontWeight.w800, fontSize: 13),
+                  style: const TextStyle(
+                    color: AppColors.royalGold,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   stop.customerName,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
                 ),
               ),
               if (stop.isQueuedOffline)
@@ -620,35 +689,52 @@ class _RiderShellState extends State<RiderShell> {
             ],
           ),
           const SizedBox(height: 8),
-          Text(stop.address, style: const TextStyle(color: Colors.white70, fontSize: 13.5)),
-          const SizedBox(height: 6),
+          Text(stop.address, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+          const SizedBox(height: 8),
 
-          // Items pill row
           Wrap(
             spacing: 6,
             runSpacing: 6,
             children: stop.items
-                .map((i) => Chip(
-                      backgroundColor: AppColors.riderBg,
-                      side: const BorderSide(color: AppColors.riderBorder),
-                      label: Text('${i.quantity}x ${i.name} (${i.unit})', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                .map((i) => Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceBg,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Text(
+                        '${i.quantity}x ${i.name} (${i.unit})',
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
                     ))
                 .toList(),
           ),
 
           if (stop.deliveryInstructions.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                const Icon(Icons.info_outline, size: 15, color: AppColors.secondary),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    stop.deliveryInstructions,
-                    style: const TextStyle(color: AppColors.secondary, fontSize: 12.5, fontWeight: FontWeight.w600),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.royalGoldLight,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.door_front_door_outlined, size: 15, color: Color(0xFF8C6214)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      stop.deliveryInstructions,
+                      style: const TextStyle(
+                        color: Color(0xFF8C6214),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
 
@@ -663,30 +749,34 @@ class _RiderShellState extends State<RiderShell> {
           const SizedBox(height: 12),
           Row(
             children: [
-              IconButton.filledTonal(
-                tooltip: 'Open in Google Maps',
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(46, 46),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
                 onPressed: () => _openMaps(stop),
-                icon: const Icon(Icons.navigation_outlined),
+                child: const Icon(Icons.navigation_outlined, size: 20),
               ),
               const SizedBox(width: 8),
               if (canAct) ...[
                 Expanded(
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 48),
+                      minimumSize: const Size(0, 46),
                       foregroundColor: AppColors.danger,
                       side: const BorderSide(color: AppColors.danger),
                     ),
                     onPressed: () => _confirmNotDelivered(stop),
-                    child: const Text('Not Delivered'),
+                    child: const Text('Not Delivered', maxLines: 1, softWrap: false),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   flex: 2,
                   child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(minimumSize: const Size(0, 46)),
                     onPressed: () => _confirmDelivered(stop),
-                    icon: const Icon(Icons.check, size: 20),
+                    icon: const Icon(Icons.check_rounded, size: 19),
                     label: const Text('Delivered'),
                   ),
                 ),
@@ -695,7 +785,7 @@ class _RiderShellState extends State<RiderShell> {
                   child: Text(
                     'Scheduled for tomorrow',
                     textAlign: TextAlign.right,
-                    style: TextStyle(color: Colors.white54, fontSize: 12.5),
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
                   ),
                 ),
             ],

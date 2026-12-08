@@ -81,7 +81,7 @@ class InfoBanner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: fgColor.withValues(alpha: 0.25)),
       ),
       child: Row(

@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Dairy — Royal Operations Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0F3D2E;
+      --primary-mid: #15533E;
+      --primary-dark: #08241B;
+      --primary-light: #E7F1EC;
+      --gold: #C9A24D;
+      --gold-light: #F7F0DF;
+      --bg: #FBF9F5;
+      --card: #FFFFFF;
+      --border: #E2DAC9;
+      --border-strong: #D0C4AC;
+      --text: #15221C;
+      --muted: #5D6A63;
+      --success: #157A4F;
+      --success-bg: #E6F4ED;
+      --danger: #C82829;
+      --danger-bg: #FEE2E2;
+      --warning: #B4690E;
+      --warning-bg: #FEF3C7;
+      --info: #1D4ED8;
+      --info-bg: #DBEAFE;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+    /* Keyframe Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.03); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(21, 122, 79, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(21, 122, 79, 0); }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .anim-in { animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .delay-1 { animation-delay: 0.05s; }
+    .delay-2 { animation-delay: 0.10s; }
+    .delay-3 { animation-delay: 0.15s; }
+    .delay-4 { animation-delay: 0.20s; }
+
+    /* Executive Split-Screen Login View */
+    .login-wrap {
+      min-height: 100vh; display: grid; grid-template-columns: 1.08fr 1fr; background: var(--bg);
+    }
+    .login-left {
+      position: relative; overflow: hidden; padding: 52px 56px;
+      background: radial-gradient(circle at 22% 18%, #186048 0%, var(--primary) 48%, var(--primary-dark) 100%);
+      color: #fff; display: flex; flex-direction: column; justify-content: space-between;
+      border-right: 1.5px solid rgba(201,162,77,0.45);
+    }
+    .login-orb { position: absolute; border-radius: 50%; pointer-events: none; animation: floatOrb 8s ease-in-out infinite; }
+    .orb-1 { width: 320px; height: 320px; top: -90px; left: -90px; background: rgba(201,162,77,0.10); }
+    .orb-2 { width: 200px; height: 200px; top: 18%; right: -55px; border: 1.5px solid rgba(201,162,77,0.28); animation-delay: 1.5s; }
+    .orb-3 { width: 260px; height: 260px; bottom: -80px; right: 12%; background: rgba(255,255,255,0.04); animation-delay: 2.6s; }
+    .orb-4 { width: 96px; height: 96px; bottom: 22%; left: 10%; background: rgba(201,162,77,0.13); animation-delay: 0.9s; }
+
+    .login-brand-row { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; }
+    .crest {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: var(--primary-dark); border: 1.8px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 24px rgba(201,162,77,0.28); flex-shrink: 0;
+    }
+    .login-brand-row h1 { font-size: 18px; font-weight: 800; letter-spacing: 3px; }
+    .login-brand-row p { color: var(--gold); font-size: 10px; font-weight: 700; letter-spacing: 1.6px; margin-top: 2px; }
+
+    .login-pitch { position: relative; z-index: 2; max-width: 470px; animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .login-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px;
+      border-radius: var(--radius); background: rgba(201,162,77,0.14);
+      border: 1px solid rgba(201,162,77,0.42); color: var(--gold);
+      font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; margin-bottom: 18px;
+    }
+    .login-pitch h2 { font-size: 34px; font-weight: 800; line-height: 1.18; letter-spacing: -0.6px; margin-bottom: 14px; }
+    .login-pitch > p { color: rgba(255,255,255,0.74); font-size: 14.5px; line-height: 1.6; margin-bottom: 28px; }
+
+    .feature-list { display: flex; flex-direction: column; gap: 12px; }
+    .feature-item {
+      display: flex; align-items: flex-start; gap: 13px; padding: 13px 15px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(201,162,77,0.24);
+      border-radius: var(--radius); backdrop-filter: blur(4px);
+    }
+    .feature-icon {
+      width: 34px; height: 34px; border-radius: var(--radius); background: rgba(201,162,77,0.16);
+      color: var(--gold); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .feature-item strong { display: block; font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+    .feature-item span { font-size: 12px; color: rgba(255,255,255,0.68); line-height: 1.4; }
+    .login-left-foot { position: relative; z-index: 2; font-size: 11.5px; color: rgba(255,255,255,0.5); letter-spacing: 0.6px; }
+
+    .login-right {
+      position: relative; display: flex; align-items: center; justify-content: center; padding: 36px 28px;
+      background: radial-gradient(circle at 88% 12%, rgba(201,162,77,0.12) 0 110px, transparent 111px),
+                  radial-gradient(circle at 12% 90%, rgba(15,61,46,0.05) 0 120px, transparent 121px),
+                  var(--bg);
+    }
+    .login-card {
+      width: 100%; max-width: 416px; background: var(--card);
+      border: 1.2px solid var(--border); border-radius: var(--radius); padding: 34px 30px;
+      box-shadow: 0 18px 42px rgba(8, 36, 27, 0.08);
+      animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .login-card-head { margin-bottom: 24px; }
+    .login-card-head h3 { font-size: 23px; font-weight: 800; letter-spacing: -0.4px; color: var(--text); }
+    .login-card-head p { font-size: 13px; color: var(--muted); margin-top: 5px; }
+    .login-form { display: flex; flex-direction: column; gap: 16px; }
+    .input-group { position: relative; display: flex; align-items: center; }
+    .input-prefix {
+      position: absolute; left: 12px; font-size: 13.5px; font-weight: 700; color: var(--primary);
+      padding-right: 8px; border-right: 1px solid var(--border-strong);
+    }
+    .input-with-prefix { padding-left: 58px !important; }
+    .otp-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+    .login-divider { height: 1px; background: var(--border); margin: 4px 0; }
+    .login-trust {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 11.5px; color: var(--muted); font-weight: 600; padding-top: 4px;
+    }
+
+    @media (max-width: 920px) {
+      .login-wrap { grid-template-columns: 1fr; }
+      .login-left { padding: 32px 24px; gap: 24px; border-right: none; border-bottom: 1.5px solid var(--gold); }
+      .login-pitch h2 { font-size: 26px; }
+      .feature-list { display: none; }
+    }
+
+    /* Shell */
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 260px; background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+      color: #fff; display: flex; flex-direction: column; border-right: 1.5px solid rgba(201,162,77,0.45);
+      flex-shrink: 0; position: sticky; top: 0; height: 100vh;
+    }
+    .brand { padding: 22px 20px; border-bottom: 1px solid rgba(201,162,77,0.24); display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 50%; background: var(--primary-dark);
+      border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand h2 { font-size: 15px; font-weight: 800; letter-spacing: 2px; }
+    .brand span { font-size: 10px; color: var(--gold); font-weight: 700; letter-spacing: 1.2px; }
+
+    .nav { padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav button {
+      background: transparent; color: rgba(255,255,255,0.78); border: 1px solid transparent;
+      border-radius: var(--radius); padding: 11px 14px; text-align: left; font-size: 13.5px;
+      font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px;
+      transition: all 0.18s ease;
+    }
+    .nav button:hover { background: rgba(255,255,255,0.08); color: #fff; transform: translateX(3px); }
+    .nav button.active {
+      background: rgba(201,162,77,0.18); color: var(--gold);
+      border-color: rgba(201,162,77,0.5); box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .sidebar-foot { padding: 16px; border-top: 1px solid rgba(255,255,255,0.1); }
+
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: var(--card); border-bottom: 1.2px solid var(--border); padding: 14px 26px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .topbar h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+      background: var(--success-bg); border: 1px solid rgba(21,122,79,0.28);
+      border-radius: var(--radius); font-size: 12px; font-weight: 700; color: var(--success);
+    }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulseDot 1.8s infinite; }
+
+    .content { padding: 24px 26px; max-width: 1280px; width: 100%; display: flex; flex-direction: column; gap: 18px; }
+
+    /* Cards & Grids */
+    .grid { display: grid; gap: 14px; }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    .card {
+      background: var(--card); border: 1.2px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: 0 4px 14px rgba(15,61,46,0.04); transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card.kpi:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,61,46,0.08); }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .kpi-val { font-size: 27px; font-weight: 800; color: var(--primary); margin-top: 6px; letter-spacing: -0.5px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .hero-banner {
+      padding: 18px 20px; border-radius: var(--radius); border: 1.2px solid rgba(201,162,77,0.65);
+      background: linear-gradient(135deg, var(--primary-mid), var(--primary), var(--primary-dark));
+      color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .hero-banner strong { color: var(--gold); font-size: 11px; letter-spacing: 1.3px; text-transform: uppercase; display: block; margin-bottom: 4px; }
+
+    /* Form Controls & Buttons */
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: var(--radius); border: 1.2px solid var(--border-strong);
+      background: var(--bg); color: var(--text); font-size: 13.5px; outline: none; transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; }
+    .btn {
+      padding: 10px 16px; border-radius: var(--radius); border: 1.2px solid var(--primary);
+      background: var(--primary); color: #fff; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.16s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-outline { background: transparent; color: var(--primary); }
+    .btn-outline:hover { background: var(--primary-light); }
+    .btn-gold { background: var(--gold); border-color: var(--gold); color: var(--primary-dark); }
+    .btn-gold:hover { background: #b8903b; color: var(--primary-dark); }
+    .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+    .btn-danger:hover { background: var(--danger-bg); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* Tables & Badges */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); background: var(--bg); font-weight: 700; }
+    tbody tr:hover { background: rgba(247, 240, 223, 0.28); }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: var(--radius); font-size: 11.5px; font-weight: 700; border: 1px solid transparent; }
+    .b-ok { background: var(--success-bg); color: var(--success); border-color: rgba(21,122,79,0.28); }
+    .b-info { background: var(--info-bg); color: var(--info); border-color: rgba(29,78,216,0.25); }
+    .b-warn { background: var(--warning-bg); color: var(--warning); border-color: rgba(180,105,14,0.28); }
+    .b-err { background: var(--danger-bg); color: var(--danger); border-color: rgba(200,40,41,0.28); }
+    .b-gold { background: var(--gold-light); color: #8C6214; border-color: rgba(201,162,77,0.45); }
+
+    .progress { height: 8px; background: var(--bg); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); margin: 10px 0; }
+    .progress > div { height: 100%; background: linear-gradient(90deg, var(--primary), var(--success)); transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .space-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+
+    /* Custom Royal Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(8, 36, 27, 0.55); backdrop-filter: blur(3px);
+      display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+      animation: fadeIn 0.18s ease;
+    }
+    .modal-box {
+      width: 100%; max-width: 460px; background: var(--card); border: 1.2px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; box-shadow: 0 24px 48px rgba(0,0,0,0.22);
+      animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-head {
+      background: var(--primary); color: #fff; padding: 16px 20px; border-bottom: 1.5px solid var(--gold);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-head h3 { font-size: 15.5px; font-weight: 700; }
+    .modal-close { background: none; border: none; color: var(--gold); font-size: 20px; cursor: pointer; }
+    .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-foot { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: var(--bg); }
+
+    .toast {
+      position: fixed; right: 22px; bottom: 22px; background: var(--primary); color: #fff;
+      padding: 12px 18px; border-radius: var(--radius); border: 1.2px solid var(--gold);
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 26px rgba(0,0,0,0.2); z-index: 150;
+      animation: fadeSlideUp 0.25s ease;
+    }
+
+    @media (max-width: 860px) {
+      .app { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .nav { flex-direction: row; overflow-x: auto; }
+      .nav button { white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <!-- EXECUTIVE SPLIT-SCREEN LOGIN VIEW -->
+  <div id="loginView" class="login-wrap">
+    <section class="login-left">
+      <div class="login-orb orb-1"></div>
+      <div class="login-orb orb-2"></div>
+      <div class="login-orb orb-3"></div>
+      <div class="login-orb orb-4"></div>
+
+      <div class="login-brand-row">
+        <div class="crest">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#C9A24D"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        </div>
+        <div>
+          <h1>DAILY DAIRY</h1>
+          <p>BENGALURU MORNING OPERATIONS</p>
+        </div>
+      </div>
+
+      <div class="login-pitch">
+        <div class="login-eyebrow">
+          <span class="live-dot" style="background:var(--gold)"></span>
+          OPERATIONS COMMAND CENTER
+        </div>
+        <h2>Fresh Morning Delivery,<br/>Orchestrated to the Minute.</h2>
+        <p>Monitor live rider routes, lock nightly procurement demand at 8:00 PM IST, manage prepaid wallets, and govern promotional campaigns from one unified source of truth.</p>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+              <strong>Strict IST Cutoff & 7:00 AM Lockout</strong>
+              <span>Server-enforced procurement locks and delivery SLA windows across all hubs.</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </div>
+            <div>
+              <strong>Real-Time Procurement & Packing Sheet</strong>
+              <span>Instant CSV export synchronized live with every customer skip and add-on.</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <strong>Idempotent Ledger & Offer Governance</strong>
+              <span>Audited manual wallet adjustments, Razorpay verification, and promo limits.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-left-foot">DAILY DAIRY OPERATIONS  •  ASIA/KOLKATA (IST)</div>
+    </section>
+
+    <section class="login-right">
+      <div class="login-card">
+        <div class="login-card-head">
+          <h3>Admin Sign In</h3>
+          <p>Sign in with your authorized operations mobile number</p>
+        </div>
+        <div class="login-form">
+          <div>
+            <label>Admin Mobile Number</label>
+            <div class="input-group">
+              <span class="input-prefix">+91</span>
+              <input id="loginPhone" class="input-with-prefix" value="9999999999" placeholder="10-digit mobile number" />
+            </div>
+          </div>
+          <div>
+            <label>Verification OTP</label>
+            <div class="otp-row">
+              <input id="loginOtp" value="123456" placeholder="6-digit OTP" />
+              <button type="button" class="btn btn-outline" onclick="sendAdminOtp()">Get OTP</button>
+            </div>
+          </div>
+          <div id="loginInfo" class="badge b-ok hidden"></div>
+          <div id="loginErr" class="badge b-err hidden"></div>
+          <button id="loginBtn" class="btn" style="width:100%;padding:12px 16px;font-size:14.5px" onclick="handleLogin()">
+            Sign In to Operations Console →
+          </button>
+          <div class="login-divider"></div>
+          <div class="login-trust">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0F3D2E" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Encrypted Session • Role-Verified Access</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ADMIN CONSOLE VIEW -->
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#C9A24D"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        </div>
+        <div>
+          <h2>DAILY DAIRY</h2>
+          <span>ADMIN CONSOLE</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="active" data-tab="dashboard" onclick="switchTab('dashboard')">Today's Status</button>
+        <button data-tab="demand" onclick="switchTab('demand')">Tomorrow's Demand</button>
+        <button data-tab="products" onclick="switchTab('products')">Products</button>
+        <button data-tab="customers" onclick="switchTab('customers')">Customers</button>
+        <button data-tab="riders" onclick="switchTab('riders')">Riders Fleet</button>
+        <button data-tab="offers" onclick="switchTab('offers')">Offers & IST Settings</button>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="btn btn-gold" style="width:100%" onclick="logout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Today's Delivery Status</h1>
+          <div id="adminName" style="font-size:12px;color:var(--muted);font-weight:600"></div>
+        </div>
+        <div class="row">
+          <div class="live-pill"><span class="live-dot"></span><span id="istClock">IST Live</span></div>
+          <button class="btn btn-outline btn-sm" onclick="refreshCurrent()">Refresh</button>
+        </div>
+      </header>
+      <main id="content" class="content"></main>
+    </div>
+  </div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modalRoot" class="hidden"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const API = window.location.origin;
+    let token = localStorage.getItem('dd_admin_token') || '';
+    let currentTab = 'dashboard';
+    let cachedDemand = null;
+    let cachedRiders = [];
+    let cachedCustomers = [];
+
+    const rs = (paise) => '₹' + (Number(paise || 0) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+    // Live IST Clock in Topbar
+    function tickIstClock() {
+      const now = new Date(Date.now() + 5.5 * 3600 * 1000);
+      const hh = String(now.getUTCHours()).padStart(2, '0');
+      const mm = String(now.getUTCMinutes()).padStart(2, '0');
+      const ss = String(now.getUTCSeconds()).padStart(2, '0');
+      const el = document.getElementById('istClock');
+      if (el) el.textContent = `${hh}:${mm}:${ss} IST`;
+    }
+    setInterval(tickIstClock, 1000);
+    tickIstClock();
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function openModal({ title, bodyHtml, confirmLabel, onConfirm }) {
+      const root = document.getElementById('modalRoot');
+      root.className = 'modal-backdrop';
+      root.innerHTML = `
+        <div class="modal-box">
+          <div class="modal-head">
+            <h3>${title}</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">${bodyHtml}</div>
+          <div class="modal-foot">
+            <button class="btn btn-outline btn-sm" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-sm" id="modalConfirmBtn">${confirmLabel || 'Save'}</button>
+          </div>
+        </div>`;
+      document.getElementById('modalConfirmBtn').onclick = async () => {
+        try {
+          await onConfirm();
+          closeModal();
+        } catch (e) {
+          toast(e.message || 'Action failed');
+        }
+      };
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modalRoot');
+      root.className = 'hidden';
+      root.innerHTML = '';
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(API + path, {
+        ...opts,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
+          ...(opts.headers || {}),
+        },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error?.message || 'Request failed');
+      return data;
+    }
+
+    async function sendAdminOtp() {
+      const infoEl = document.getElementById('loginInfo');
+      const errEl = document.getElementById('loginErr');
+      infoEl.classList.add('hidden');
+      errEl.classList.add('hidden');
+      try {
+        const res = await api('/api/auth/request-otp', {
+          method: 'POST',
+          body: JSON.stringify({ phone: document.getElementById('loginPhone').value.trim() }),
+        });
+        infoEl.textContent = res.message || 'OTP sent';
+        infoEl.classList.remove('hidden');
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function handleLogin() {
+      const errEl = document.getElementById('loginErr');
+      const btn = document.getElementById('loginBtn');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        const res = await api('/api/auth/verify-otp', {
+          method: 'POST',
+          body: JSON.stringify({
+            phone: document.getElementById('loginPhone').value.trim(),
+            otp: document.getElementById('loginOtp').value.trim(),
+          }),
+        });
+        if (res.user.role !== 'admin') throw new Error('Admin account required (9999999999).');
+        token = res.token;
+        localStorage.setItem('dd_admin_token', token);
+        document.getElementById('adminName').textContent = res.user.name;
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+        switchTab('dashboard');
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In to Operations Console →';
+      }
+    }
+
+    function logout() {
+      token = '';
+      localStorage.removeItem('dd_admin_token');
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      const titles = {
+        dashboard: "Today's Delivery Status",
+        demand: "Tomorrow's Procurement & Packing Sheet",
+        products: 'Product Catalogue',
+        customers: 'Customers & Prepaid Wallets',
+        riders: 'Riders & Morning Routes',
+        offers: 'Offers & IST Clock Settings',
+      };
+      document.getElementById('pageTitle').textContent = titles[tab];
+      refreshCurrent();
+    }
+
+    async function refreshCurrent() {
+      const root = document.getElementById('content');
+      root.innerHTML = '<div class="card">Loading live operations data...</div>';
+      try {
+        if (currentTab === 'dashboard') await renderDashboard(root);
+        else if (currentTab === 'demand') await renderDemand(root);
+        else if (currentTab === 'products') await renderProducts(root);
+        else if (currentTab === 'customers') await renderCustomers(root);
+        else if (currentTab === 'riders') await renderRiders(root);
+        else if (currentTab === 'offers') await renderOffers(root);
+      } catch (e) {
+        root.innerHTML = `<div class="card"><span class="badge b-err">${e.message}</span></div>`;
+      }
+    }
+
+    /* 1. DASHBOARD */
+    async function renderDashboard(root) {
+      const [dash, cmpRes] = await Promise.all([api('/api/admin/dashboard'), api('/api/admin/complaints')]);
+      const t = dash.totals;
+      const routesHtml = dash.routes.map((r, i) => {
+        const pct = r.total > 0 ? Math.round((r.delivered / r.total) * 100) : 0;
+        return `
+          <div class="card anim-in delay-${(i % 4) + 1}">
+            <div class="space-between">
+              <div>
+                <strong style="font-size:15px">${r.riderName}</strong>
+                <div style="font-size:12px;color:var(--muted)">${r.riderPhone} • ${r.hub}</div>
+              </div>
+              <span class="badge b-gold">${rs(r.revenuePaise)}</span>
+            </div>
+            <div class="progress"><div style="width:${pct}%"></div></div>
+            <div class="space-between">
+              <div class="row">
+                <span class="badge b-ok">Delivered: ${r.delivered}</span>
+                <span class="badge b-info">Pending: ${r.pending}</span>
+                <span class="badge b-err">Missed: ${r.notDelivered}</span>
+              </div>
+              <strong style="font-size:12.5px;color:var(--primary)">${pct}%</strong>
+            </div>
+          </div>`;
+      }).join('');
+
+      const cmpHtml = cmpRes.complaints.map(c => `
+        <tr>
+          <td><strong>${c.customer_name}</strong><div style="font-size:11.5px;color:var(--muted)">${c.customer_phone}</div></td>
+          <td><span class="badge ${c.status === 'open' ? 'b-err' : 'b-ok'}">${c.category.toUpperCase()}</span></td>
+          <td>${c.description}</td>
+          <td>${c.status === 'open'
+            ? `<button class="btn btn-sm" onclick="openResolveModal('${c.id}', '${c.customer_name.replace(/'/g, '')}')">Resolve & Refund</button>`
+            : `<span class="badge b-ok">Refunded ${rs(c.refund_paise)}</span>`}</td>
+        </tr>`).join('');
+
+      root.innerHTML = `
+        <div class="hero-banner anim-in">
+          <div>
+            <strong>${dash.lockout.isLockedOut ? 'Morning Lockout Active (Past ' + dash.settings.lockoutTime + ' IST)' : 'Live Morning Operations • ' + dash.today}</strong>
+            <span style="font-size:13.5px">Order Cutoff: ${dash.settings.cutoffTime} IST &nbsp;•&nbsp; Rider Lockout: ${dash.settings.lockoutTime} IST</span>
+          </div>
+          <span class="badge b-gold">Open Complaints: ${t.openComplaints}</span>
+        </div>
+
+        <div class="grid grid-4">
+          <div class="card kpi anim-in delay-1"><div class="kpi-label">On-Time Completion</div><div class="kpi-val">${t.completionRate}%</div><div class="kpi-sub">${t.delivered} of ${t.total} stops delivered</div></div>
+          <div class="card kpi anim-in delay-2"><div class="kpi-label">Today's Revenue</div><div class="kpi-val">${rs(t.revenuePaise)}</div><div class="kpi-sub">Not-delivered rate: ${t.notDeliveredRate}%</div></div>
+          <div class="card kpi anim-in delay-3"><div class="kpi-label">Pending Stops</div><div class="kpi-val">${t.pending}</div><div class="kpi-sub">Active across ${dash.routes.length} routes</div></div>
+          <div class="card kpi anim-in delay-4"><div class="kpi-label">Not Delivered</div><div class="kpi-val">${t.notDelivered}</div><div class="kpi-sub">₹0 charged to customer</div></div>
+        </div>
+
+        <div class="grid grid-2">${routesHtml}</div>
+
+        <div class="card anim-in delay-3">
+          <div class="space-between" style="margin-bottom:12px"><h3>Customer Complaint Queue</h3></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Customer</th><th>Category</th><th>Description</th><th>Action</th></tr></thead>
+            <tbody>${cmpHtml || '<tr><td colspan="4" style="color:var(--muted)">No complaints logged.</td></tr>'}</tbody></table>
+          </div>
+        </div>`;
+    }
+
+    function openResolveModal(id, customerName) {
+      openModal({
+        title: `Resolve Complaint — ${customerName}`,
+        confirmLabel: 'Resolve & Refund',
+        bodyHtml: `
+          <div><label>Wallet Refund Amount (₹)</label><input id="mRefund" type="number" value="60" /></div>
+          <div><label>Resolution Note</label><input id="mNote" value="Refunded to prepaid wallet" /></div>`,
+        onConfirm: async () => {
+          const rupees = Number(document.getElementById('mRefund').value || 0);
+          const note = document.getElementById('mNote').value.trim();
+          await api(`/api/admin/complaints/${id}/resolve`, {
+            method: 'POST',
+            body: JSON.stringify({ refundPaise: Math.round(rupees * 100), resolutionNote: note }),
+          });
+          toast('Complaint resolved and wallet refunded');
+          refreshCurrent();
+        },
+      });
+    }
+
+    /* 2. DEMAND SHEET */
+    async function renderDemand(root) {
+      const d = await api('/api/admin/demand');
+      cachedDemand = d;
+      const rows = d.products.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.unit}</td>
+          <td>${rs(p.pricePaise)}</td>
+          <td><span class="badge b-gold" style="font-size:13px">${p.totalQuantity} units</span></td>
+          <td><strong>${rs(p.totalValuePaise)}</strong></td>
+        </tr>`).join('');
+
+      root.innerHTML = `
+        <div class="hero-banner anim-in">
+          <div>
+            <strong>${d.isLocked ? 'Demand Locked • ' + d.date : 'Live Procurement Sheet • ' + d.date}</strong>
+            <span style="font-size:13.5px">${d.isLocked ? 'Past ' + d.cutoffTime + ' IST cutoff — packing quantities are final.' : 'Updates live until ' + d.cutoffTime + ' IST cutoff as consumers skip or add items.'}</span>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="downloadDemandCsv()">Download CSV</button>
+        </div>
+        <div class="grid grid-4">
+          <div class="card kpi anim-in delay-1"><div class="kpi-label">Total Units to Pack</div><div class="kpi-val">${d.totalUnits}</div><div class="kpi-sub">${d.stopCount} scheduled stops</div></div>
+          <div class="card kpi anim-in delay-2"><div class="kpi-label">Projected Revenue</div><div class="kpi-val">${rs(d.totalValuePaise)}</div><div class="kpi-sub">Delivery date: ${d.date}</div></div>
+        </div>
+        <div class="card anim-in delay-2">
+          <div class="table-wrap">
+            <table><thead><tr><th>Product</th><th>Unit</th><th>Unit Price</th><th>Total Quantity</th><th>Projected Value</th></tr></thead>
+            <tbody>${rows || '<tr><td colspan="5">No demand scheduled for tomorrow.</td></tr>'}</tbody></table>
+          </div>
+        </div>`;
+    }
+
+    function downloadDemandCsv() {
+      if (!cachedDemand) return;
+      const lines = ['Date,Product,Unit,Quantity,ValueINR'];
+      for (const p of cachedDemand.products) {
+        lines.push(`${cachedDemand.date},"${p.name}","${p.unit}",${p.totalQuantity},${(p.totalValuePaise / 100).toFixed(2)}`);
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `daily-dairy-demand-${cachedDemand.date}.csv`;
+      a.click();
+      toast('CSV downloaded');
+    }
+
+    /* 3. PRODUCTS */
+    async function renderProducts(root) {
+      const { products } = await api('/api/admin/products');
+      const rows = products.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong><div style="font-size:11.5px;color:var(--muted)">${p.description}</div></td>
+          <td>${p.unit}</td>
+          <td><span class="badge b-gold">${rs(p.price_paise)}</span></td>
+          <td><span class="badge ${p.is_active ? 'b-ok' : 'b-err'}">${p.is_active ? 'Active' : 'Inactive'}</span></td>
+          <td class="row">
+            <button class="btn btn-outline btn-sm" onclick="openProductModal(${JSON.stringify(p).replace(/"/g, '&quot;')})">Edit</button>
+            <button class="btn btn-sm ${p.is_active ? 'btn-danger' : ''}" onclick="toggleProduct('${p.id}', ${p.is_active ? 'false' : 'true'})">${p.is_active ? 'Deactivate' : 'Activate'}</button>
+          </td>
+        </tr>`).join('');
+
+      root.innerHTML = `
+        <div class="space-between anim-in">
+          <div><h3>Dairy Catalogue (${products.length} SKUs)</h3></div>
+          <button class="btn" onclick="openProductModal(null)">+ Add Product</button>
+        </div>
+        <div class="card anim-in delay-1">
+          <div class="table-wrap">
+            <table><thead><tr><th>Product</th><th>Unit</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table>
+          </div>
+        </div>`;
+    }
+
+    function openProductModal(p) {
+      openModal({
+        title: p ? `Edit Product — ${p.name}` : 'Add New Dairy Product',
+        confirmLabel: p ? 'Update Product' : 'Create Product',
+        bodyHtml: `
+          <div><label>Product Name</label><input id="mpName" value="${p ? p.name : ''}" placeholder="e.g. Organic A2 Cow Milk" /></div>
+          <div class="grid grid-2" style="grid-template-columns:1fr 1fr">
+            <div><label>Unit</label><input id="mpUnit" value="${p ? p.unit : '500 ml'}" /></div>
+            <div><label>Price (₹)</label><input id="mpPrice" type="number" value="${p ? p.price_paise / 100 : 60}" /></div>
+          </div>
+          <div><label>Description</label><textarea id="mpDesc" rows="2">${p ? p.description : ''}</textarea></div>`,
+        onConfirm: async () => {
+          const payload = {
+            name: document.getElementById('mpName').value.trim(),
+            unit: document.getElementById('mpUnit').value.trim(),
+            pricePaise: Math.round(Number(document.getElementById('mpPrice').value) * 100),
+            description: document.getElementById('mpDesc').value.trim(),
+          };
+          if (!payload.name || !payload.unit || payload.pricePaise <= 0) throw new Error('Valid name, unit, and price required');
+          if (p) await api(`/api/admin/products/${p.id}`, { method: 'PATCH', body: JSON.stringify(payload) });
+          else await api('/api/admin/products', { method: 'POST', body: JSON.stringify(payload) });
+          toast(p ? 'Product updated' : 'Product added');
+          refreshCurrent();
+        },
+      });
+    }
+
+    async function toggleProduct(id, isActive) {
+      await api(`/api/admin/products/${id}`, { method: 'PATCH', body: JSON.stringify({ isActive }) });
+      toast('Product availability updated');
+      refreshCurrent();
+    }
+
+    /* 4. CUSTOMERS */
+    async function renderCustomers(root) {
+      const [cRes, rRes] = await Promise.all([api('/api/admin/customers'), api('/api/admin/riders')]);
+      cachedCustomers = cRes.customers;
+      cachedRiders = rRes.riders;
+
+      root.innerHTML = `
+        <div class="space-between anim-in">
+          <h3>Customers (${cachedCustomers.length})</h3>
+          <div style="width:300px"><input id="custSearch" placeholder="Search by name, phone, or rider..." oninput="filterCustomers()" /></div>
+        </div>
+        <div class="card anim-in delay-1">
+          <div class="table-wrap">
+            <table><thead><tr><th>Customer</th><th>Active Subscriptions</th><th>Wallet Balance</th><th>Assigned Rider</th><th>Action</th></tr></thead>
+            <tbody id="custTbody"></tbody></table>
+          </div>
+        </div>`;
+      filterCustomers();
+    }
+
+    function filterCustomers() {
+      const q = (document.getElementById('custSearch')?.value || '').trim().toLowerCase();
+      const list = cachedCustomers.filter(c => !q || `${c.name} ${c.phone} ${c.riderName || ''}`.toLowerCase().includes(q));
+      document.getElementById('custTbody').innerHTML = list.map(c => `
+        <tr>
+          <td><strong>${c.name}</strong><div style="font-size:11.5px;color:var(--muted)">${c.phone} • Streak: ${c.streakDays}d</div></td>
+          <td>${c.subscriptions.map(s => `${s.quantity}× ${s.product_name} (${s.frequency})`).join('<br>') || '<span style="color:var(--muted)">None</span>'}</td>
+          <td><strong style="color:${c.walletBalancePaise < 12000 ? 'var(--danger)' : 'var(--primary)'}">${rs(c.walletBalancePaise)}</strong></td>
+          <td>
+            <select style="min-width:150px" onchange="assignRider('${c.id}', this.value)">
+              ${cachedRiders.map(r => `<option value="${r.id}" ${c.riderId === r.id ? 'selected' : ''}>${r.name}</option>`).join('')}
+            </select>
+          </td>
+          <td><button class="btn btn-outline btn-sm" onclick="openWalletModal('${c.id}', '${c.name.replace(/'/g, '')}')">Credit / Debit</button></td>
+        </tr>`).join('');
+    }
+
+    function openWalletModal(customerId, name) {
+      openModal({
+        title: `Wallet Adjustment — ${name}`,
+        confirmLabel: 'Apply Adjustment',
+        bodyHtml: `
+          <div><label>Adjustment Type</label>
+            <select id="mwType"><option value="credit">Credit (+ Add to Wallet)</option><option value="debit">Debit (- Deduct from Wallet)</option></select>
+          </div>
+          <div><label>Amount (₹)</label><input id="mwAmt" type="number" value="100" /></div>
+          <div><label>Reason (Required)</label><input id="mwReason" placeholder="e.g. Goodwill credit for delayed delivery" /></div>`,
+        onConfirm: async () => {
+          const type = document.getElementById('mwType').value;
+          const amt = Math.round(Number(document.getElementById('mwAmt').value) * 100);
+          const reason = document.getElementById('mwReason').value.trim();
+          if (!amt || amt <= 0) throw new Error('Enter a valid positive amount');
+          if (!reason) throw new Error('A reason is required for audit trail');
+          await api(`/api/admin/customers/${customerId}/wallet-adjust`, {
+            method: 'POST',
+            body: JSON.stringify({ amountPaise: type === 'credit' ? amt : -amt, reason }),
+          });
+          toast('Wallet balance updated');
+          refreshCurrent();
+        },
+      });
+    }
+
+    async function assignRider(customerId, riderId) {
+      await api(`/api/admin/customers/${customerId}/assign-rider`, { method: 'PUT', body: JSON.stringify({ riderId }) });
+      toast('Customer reassigned to rider route');
+    }
+
+    /* 5. RIDERS FLEET */
+    async function renderRiders(root) {
+      const { riders } = await api('/api/admin/riders');
+      const rows = riders.map(r => `
+        <tr>
+          <td><strong>${r.name}</strong></td>
+          <td>${r.phone}</td>
+          <td>${r.address}</td>
+          <td><span class="badge b-info">${r.assigned_customers} assigned customers</span></td>
+        </tr>`).join('');
+
+      root.innerHTML = `
+        <div class="space-between anim-in">
+          <h3>Riders Fleet (${riders.length})</h3>
+          <button class="btn" onclick="openAddRiderModal()">+ Add Rider</button>
+        </div>
+        <div class="card anim-in delay-1">
+          <div class="table-wrap">
+            <table><thead><tr><th>Rider Name</th><th>Phone</th><th>Hub / Zone</th><th>Route Load</th></tr></thead><tbody>${rows}</tbody></table>
+          </div>
+        </div>`;
+    }
+
+    function openAddRiderModal() {
+      openModal({
+        title: 'Add New Morning Rider',
+        confirmLabel: 'Add Rider',
+        bodyHtml: `
+          <div><label>Full Name</label><input id="mrName" placeholder="e.g. Mahesh B" /></div>
+          <div><label>10-Digit Mobile Number</label><input id="mrPhone" placeholder="9000000003" /></div>
+          <div><label>Hub / Zone</label><input id="mrHub" value="Whitefield Hub, Bengaluru" /></div>`,
+        onConfirm: async () => {
+          await api('/api/admin/riders', {
+            method: 'POST',
+            body: JSON.stringify({
+              name: document.getElementById('mrName').value.trim(),
+              phone: document.getElementById('mrPhone').value.trim(),
+              hub: document.getElementById('mrHub').value.trim(),
+            }),
+          });
+          toast('Rider added to fleet');
+          refreshCurrent();
+        },
+      });
+    }
+
+    /* 6. OFFERS & IST SETTINGS */
+    async function renderOffers(root) {
+      const [oRes, sRes] = await Promise.all([api('/api/admin/offers'), api('/api/admin/settings')]);
+      const s = sRes.settings;
+
+      const rows = oRes.offers.map(o => `
+        <tr>
+          <td><strong>${o.code}</strong><div style="font-size:12px;color:var(--muted)">${o.title}</div></td>
+          <td><span class="badge b-gold">${o.eligibility}</span> &nbsp; Limit ${o.usage_limit_per_user}/user</td>
+          <td>${o.start_date} → ${o.end_date}</td>
+          <td><span class="badge b-info">${o.unique_customers_used} customers</span></td>
+          <td><strong>${rs(o.total_discount_paise)}</strong></td>
+          <td><button class="btn btn-sm ${o.is_active ? 'btn-danger' : ''}" onclick="toggleOffer('${o.id}', ${o.is_active ? 'false' : 'true'})">${o.is_active ? 'Switch Off' : 'Activate'}</button></td>
+        </tr>`).join('');
+
+      root.innerHTML = `
+        <div class="card anim-in">
+          <h3 style="margin-bottom:14px">Configurable IST Operations Clock</h3>
+          <div class="grid grid-4">
+            <div><label>Nightly Order Cutoff (HH:MM IST)</label><input id="sCutoff" value="${s.cutoffTime}" /></div>
+            <div><label>Morning Rider Lockout (HH:MM IST)</label><input id="sLockout" value="${s.lockoutTime}" /></div>
+            <div><label>Low Balance Alert (Days)</label><input id="sLowDays" type="number" value="${s.lowBalanceDays}" /></div>
+            <div style="display:flex;align-items:flex-end"><button class="btn" style="width:100%" onclick="saveSettings()">Save IST Settings</button></div>
+          </div>
+        </div>
+
+        <div class="space-between anim-in delay-1">
+          <h3>Offers & Campaigns (${oRes.offers.length})</h3>
+          <button class="btn" onclick="openCreateOfferModal()">+ Create Offer</button>
+        </div>
+
+        <div class="card anim-in delay-2">
+          <div class="table-wrap">
+            <table><thead><tr><th>Offer</th><th>Eligibility & Limit</th><th>Schedule</th><th>Used By</th><th>Total Discount</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table>
+          </div>
+        </div>`;
+    }
+
+    function openCreateOfferModal() {
+      openModal({
+        title: 'Create Promotional Offer',
+        confirmLabel: 'Create Offer',
+        bodyHtml: `
+          <div class="grid grid-2" style="grid-template-columns:1fr 1fr">
+            <div><label>Code</label><input id="moCode" value="FESTIVE150" /></div>
+            <div><label>Type</label>
+              <select id="moType">
+                <option value="recharge_bonus">Recharge Bonus</option>
+                <option value="prepaid_free_days">Prepaid Free Days</option>
+                <option value="first_n_days_at_price">First N Days @ ₹1</option>
+              </select>
+            </div>
+          </div>
+          <div><label>Title</label><input id="moTitle" value="₹150 Festive Bonus on ₹2,500 Recharge" /></div>
+          <div class="grid grid-2" style="grid-template-columns:1fr 1fr">
+            <div><label>Bonus / Value (₹)</label><input id="moVal" type="number" value="150" /></div>
+            <div><label>Min Recharge (₹)</label><input id="moMin" type="number" value="2500" /></div>
+          </div>
+          <div class="grid grid-2" style="grid-template-columns:1fr 1fr">
+            <div><label>Eligibility</label><select id="moElig"><option value="all">All Customers</option><option value="new_subscriber">New Subscribers Only</option></select></div>
+            <div><label>Limit / Customer</label><input id="moLim" type="number" value="1" /></div>
+          </div>`,
+        onConfirm: async () => {
+          await api('/api/admin/offers', {
+            method: 'POST',
+            body: JSON.stringify({
+              code: document.getElementById('moCode').value.trim(),
+              title: document.getElementById('moTitle').value.trim(),
+              description: document.getElementById('moTitle').value.trim(),
+              type: document.getElementById('moType').value,
+              valuePaise: Math.round(Number(document.getElementById('moVal').value) * 100),
+              minRechargePaise: Math.round(Number(document.getElementById('moMin').value) * 100),
+              eligibility: document.getElementById('moElig').value,
+              usageLimitPerUser: Number(document.getElementById('moLim').value || 1),
+              startDate: '2026-01-01',
+              endDate: '2027-12-31',
+            }),
+          });
+          toast('Offer created');
+          refreshCurrent();
+        },
+      });
+    }
+
+    async function saveSettings() {
+      await api('/api/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify({
+          cutoffTime: document.getElementById('sCutoff').value.trim(),
+          lockoutTime: document.getElementById('sLockout').value.trim(),
+          lowBalanceDays: Number(document.getElementById('sLowDays').value || 2),
+        }),
+      });
+      toast('IST clock settings updated');
+    }
+
+    async function toggleOffer(id, isActive) {
+      await api(`/api/admin/offers/${id}`, { method: 'PATCH', body: JSON.stringify({ isActive }) });
+      toast('Offer status updated');
+      refreshCurrent();
+    }
+
+    // Auto-restore session
+    if (token) {
+      api('/api/auth/me').then(res => {
+        if (res.user.role === 'admin') {
+          document.getElementById('adminName').textContent = res.user.name;
+          document.getElementById('loginView').classList.add('hidden');
+          document.getElementById('appView').classList.remove('hidden');
+          switchTab('dashboard');
+        }
+      }).catch(() => logout());
+    }
+  </script>
+</body>
+</html>

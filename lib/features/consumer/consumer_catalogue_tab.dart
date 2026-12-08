@@ -5,6 +5,7 @@ import '../../models/models.dart';
 import '../../state/app_controller.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/empty_state_view.dart';
+import '../../widgets/product_avatar.dart';
 import '../../widgets/quantity_stepper.dart';
 
 class ConsumerCatalogueTab extends StatefulWidget {
@@ -77,8 +78,8 @@ class _ConsumerCatalogueTabState extends State<ConsumerCatalogueTab> {
             children: [
               Row(
                 children: [
-                  Text(product.imageEmoji, style: const TextStyle(fontSize: 28)),
-                  const SizedBox(width: 10),
+                  ProductAvatar(category: product.category, productName: product.name, size: 46),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,15 +261,10 @@ class _ConsumerCatalogueTabState extends State<ConsumerCatalogueTab> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(p.imageEmoji, style: const TextStyle(fontSize: 28)),
+                    ProductAvatar(
+                      category: p.category,
+                      productName: p.name,
+                      size: 52,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -286,9 +282,17 @@ class _ConsumerCatalogueTabState extends State<ConsumerCatalogueTab> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      AppFormatters.rupees(p.pricePaise),
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.primary),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: AppColors.royalGoldLight,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppColors.royalGold.withValues(alpha: 0.45)),
+                      ),
+                      child: Text(
+                        AppFormatters.rupees(p.pricePaise),
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary),
+                      ),
                     ),
                   ],
                 ),

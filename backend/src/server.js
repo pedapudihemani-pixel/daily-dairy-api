@@ -26,13 +26,23 @@ const MIME_TYPES = {
 
 function tryServeStaticWeb(pathname, res) {
   if (!fs.existsSync(PUBLIC_DIR)) return false;
-  const safePath = path.normalize(pathname === '/' ? '/index.html' : pathname).replace(/^(\.\.[/\\])+/, '');
+  const cleanPath = pathname === '/' ? '/index.html' : pathname;
+  const safePath = path.normalize(cleanPath).replace(/^(\.\.[/\\])+/, '');
   let filePath = path.join(PUBLIC_DIR, safePath);
   if (!filePath.startsWith(PUBLIC_DIR)) return false;
 
+  if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+    const dirIndex = path.join(filePath, 'index.html');
+    if (fs.existsSync(dirIndex)) {
+      filePath = dirIndex;
+    }
+  }
+
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    // SPA fallback to index.html for client-side routes
-    filePath = path.join(PUBLIC_DIR, 'index.html');
+    // Fallback to admin panel if no root index.html exists
+    const rootIndex = path.join(PUBLIC_DIR, 'index.html');
+    const adminIndex = path.join(PUBLIC_DIR, 'admin', 'index.html');
+    filePath = fs.existsSync(rootIndex) ? rootIndex : adminIndex;
     if (!fs.existsSync(filePath)) return false;
   }
 

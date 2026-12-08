@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
-import 'features/admin/admin_shell.dart';
 import 'features/auth/login_screen.dart';
 import 'features/consumer/consumer_shell.dart';
 import 'features/rider/rider_shell.dart';
 import 'features/splash/splash_screen.dart';
 import 'state/app_controller.dart';
+import 'widgets/empty_state_view.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -73,7 +73,16 @@ class _DailyDairyAppState extends State<DailyDairyApp> {
       case 'rider':
         return RiderShell(key: const ValueKey('rider'), app: _app);
       case 'admin':
-        return AdminShell(key: const ValueKey('admin'), app: _app);
+        return Scaffold(
+          key: const ValueKey('admin_notice'),
+          body: EmptyStateView(
+            icon: Icons.admin_panel_settings_outlined,
+            title: 'Admin Operations Web Console',
+            message: 'Please sign in at the dedicated Web Admin Panel (/admin) for full operations control.',
+            actionLabel: 'Sign Out',
+            onAction: _app.logout,
+          ),
+        );
       case 'consumer':
       default:
         return ConsumerShell(key: const ValueKey('consumer'), app: _app);

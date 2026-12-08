@@ -83,10 +83,27 @@ class ApiClient {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException(
+      // Auto-fallback between USB adb reverse (127.0.0.1) and Android Emulator (10.0.2.2)
+      final fallbacks = <String>[
+        if (baseUrl == 'http://127.0.0.1:4000') 'http://10.0.2.2:4000',
+        if (baseUrl == 'http://10.0.2.2:4000') 'http://127.0.0.1:4000',
+      ];
+      for (final alt in fallbacks) {
+        final previous = baseUrl;
+        baseUrl = alt;
+        try {
+          final resp = await request();
+          return _handleResponse(resp);
+        } on ApiException {
+          rethrow;
+        } catch (_) {
+          baseUrl = previous;
+        }
+      }
+      throw const ApiException(
         statusCode: 0,
         code: 'NETWORK_UNREACHABLE',
-        message: 'Cannot connect to server ($baseUrl). Please check your connection or start the backend.',
+        message: 'Unable to reach server. Please ensure the backend is running.',
       );
     }
   }

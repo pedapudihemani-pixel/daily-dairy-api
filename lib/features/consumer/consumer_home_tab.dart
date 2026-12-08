@@ -7,6 +7,7 @@ import '../../widgets/app_card.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/info_banner.dart';
 import '../../widgets/metric_tile.dart';
+import '../../widgets/product_avatar.dart';
 import '../../widgets/quantity_stepper.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/status_badge.dart';
@@ -253,16 +254,69 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // IST Cutoff Banner
-          cutoff.afterCutoff
-              ? InfoBanner.warning(
-                  title: 'After ${cutoff.cutoffTime} IST Cutoff',
-                  message: cutoff.message,
-                )
-              : InfoBanner.info(
-                  title: 'Nightly Order Cutoff: ${cutoff.cutoffTime} IST',
-                  message: cutoff.message,
+          // Royal Morning Cutoff Hero Card
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF15533E), AppColors.primary, AppColors.primaryDark],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: AppColors.royalGold.withValues(alpha: 0.55),
+                width: 1.2,
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.royalGold.withValues(alpha: 0.45)),
+                  ),
+                  child: Icon(
+                    cutoff.afterCutoff ? Icons.lock_clock_outlined : Icons.schedule_rounded,
+                    color: AppColors.royalGold,
+                    size: 20,
+                  ),
                 ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        cutoff.afterCutoff
+                            ? 'PAST ${cutoff.cutoffTime} IST CUTOFF'
+                            : 'NIGHTLY CUTOFF • ${cutoff.cutoffTime} IST',
+                        style: const TextStyle(
+                          color: AppColors.royalGold,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        cutoff.message,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 12),
 
           // Low Balance Warning (< 2 days)
@@ -296,13 +350,13 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
               const SizedBox(width: 10),
               Expanded(
                 child: MetricTile(
-                  label: 'Streak',
-                  value: '${streak['streakDays'] ?? 0} days 🔥',
-                  icon: Icons.local_fire_department,
-                  accentColor: AppColors.secondary,
+                  label: 'Delivery Streak',
+                  value: '${streak['streakDays'] ?? 0} Days',
+                  icon: Icons.local_fire_department_rounded,
+                  accentColor: AppColors.royalGold,
                   subtitle: streak['nextMilestone'] != null
                       ? '${streak['nextMilestone']['daysRemaining']}d to ${streak['nextMilestone']['badgeName']}'
-                      : 'All badges unlocked!',
+                      : 'All badges unlocked',
                 ),
               ),
             ],
@@ -320,7 +374,7 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(Icons.recycling, color: AppColors.primary, size: 20),
                 ),
@@ -386,7 +440,11 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
                   padding: const EdgeInsets.all(12),
                   child: Row(
                     children: [
-                      Text((a['image_emoji'] as String?) ?? '🥣', style: const TextStyle(fontSize: 24)),
+                      ProductAvatar(
+                        category: 'Add-on',
+                        productName: a['product_name'] as String?,
+                        size: 42,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -497,35 +555,50 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
         children: [
           Row(
             children: [
-              const Text('🔥', style: TextStyle(fontSize: 20)),
-              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: AppColors.royalGoldLight,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.workspace_premium_rounded, color: AppColors.royalGold, size: 18),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   next != null
                       ? '$days / $targetDays days to ${next['badgeName']}'
-                      : 'All Streak Milestones Unlocked!',
+                      : 'All Streak Milestones Unlocked',
                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
                 ),
               ),
               if (next != null)
-                Text(
-                  '+${AppFormatters.rupees((next['rewardValuePaise'] as num?)?.toInt() ?? 0)}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                    color: AppColors.secondary,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.royalGoldLight,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.royalGold.withValues(alpha: 0.4)),
+                  ),
+                  child: Text(
+                    '+${AppFormatters.rupees((next['rewardValuePaise'] as num?)?.toInt() ?? 0)}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12.5,
+                      color: Color(0xFF8C6214),
+                    ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
-              backgroundColor: AppColors.secondaryLight,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.secondary),
+              backgroundColor: AppColors.royalGoldLight,
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.royalGold),
             ),
           ),
           const SizedBox(height: 10),
@@ -535,21 +608,32 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
             children: [
               for (final m in [(7, '7d Early Bird', '₹25'), (30, '30d Regular', '₹60'), (90, '90d Gold', '₹200')])
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color: earnedDays.contains(m.$1) ? AppColors.successBg : AppColors.surfaceBg,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                       color: earnedDays.contains(m.$1) ? AppColors.success : AppColors.border,
                     ),
                   ),
-                  child: Text(
-                    '${earnedDays.contains(m.$1) ? '✓ ' : '🔒 '}${m.$2} (${m.$3})',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: earnedDays.contains(m.$1) ? AppColors.success : AppColors.textSecondary,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        earnedDays.contains(m.$1) ? Icons.verified_rounded : Icons.lock_outline_rounded,
+                        size: 13,
+                        color: earnedDays.contains(m.$1) ? AppColors.success : AppColors.royalGold,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        '${m.$2} (${m.$3})',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: earnedDays.contains(m.$1) ? AppColors.success : AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
             ],
@@ -576,7 +660,11 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
         children: [
           Row(
             children: [
-              Text(sub.imageEmoji, style: const TextStyle(fontSize: 28)),
+              ProductAvatar(
+                category: 'Milk',
+                productName: sub.productName,
+                size: 46,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
