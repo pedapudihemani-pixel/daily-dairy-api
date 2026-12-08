@@ -4,6 +4,7 @@ import 'features/admin/admin_shell.dart';
 import 'features/auth/login_screen.dart';
 import 'features/consumer/consumer_shell.dart';
 import 'features/rider/rider_shell.dart';
+import 'features/splash/splash_screen.dart';
 import 'state/app_controller.dart';
 
 void main() {
@@ -20,6 +21,7 @@ class DailyDairyApp extends StatefulWidget {
 
 class _DailyDairyAppState extends State<DailyDairyApp> {
   final AppController _app = AppController();
+  bool _splashDone = false;
 
   @override
   void initState() {
@@ -42,40 +44,39 @@ class _DailyDairyAppState extends State<DailyDairyApp> {
           title: 'Daily Dairy',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme(),
-          home: _buildHome(),
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 450),
+            switchInCurve: Curves.easeOut,
+            switchOutCurve: Curves.easeIn,
+            child: _buildHome(),
+          ),
         );
       },
     );
   }
 
   Widget _buildHome() {
-    if (_app.initializing) {
-      return const Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('🥛', style: TextStyle(fontSize: 44)),
-              SizedBox(height: 12),
-              CircularProgressIndicator(),
-            ],
-          ),
-        ),
+    if (!_splashDone || _app.initializing) {
+      return RoyalSplashScreen(
+        key: const ValueKey('splash'),
+        onFinished: () {
+          if (mounted) setState(() => _splashDone = true);
+        },
       );
     }
 
     if (!_app.isAuthenticated) {
-      return LoginScreen(app: _app);
+      return LoginScreen(key: const ValueKey('login'), app: _app);
     }
 
     switch (_app.currentUser!.role) {
       case 'rider':
-        return RiderShell(app: _app);
+        return RiderShell(key: const ValueKey('rider'), app: _app);
       case 'admin':
-        return AdminShell(app: _app);
+        return AdminShell(key: const ValueKey('admin'), app: _app);
       case 'consumer':
       default:
-        return ConsumerShell(app: _app);
+        return ConsumerShell(key: const ValueKey('consumer'), app: _app);
     }
   }
 }

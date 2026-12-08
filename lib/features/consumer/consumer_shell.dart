@@ -55,12 +55,13 @@ class _ConsumerShellState extends State<ConsumerShell> {
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
-                color: const Color(0xFFE6F4ED),
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xFF0F3D2E),
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFC9A24D), width: 1.2),
               ),
-              child: const Icon(Icons.water_drop_rounded, color: Color(0xFF1B6B4A), size: 18),
+              child: const Icon(Icons.water_drop_rounded, color: Color(0xFFC9A24D), size: 16),
             ),
             const SizedBox(width: 10),
             Expanded(
