@@ -84,7 +84,7 @@ class AppTheme {
         color: AppColors.cardBg,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(6),
           side: const BorderSide(color: AppColors.border, width: 1.2),
         ),
         margin: EdgeInsets.zero,
@@ -93,7 +93,7 @@ class AppTheme {
         backgroundColor: AppColors.cardBg,
         selectedColor: AppColors.royalGoldLight,
         side: const BorderSide(color: AppColors.border, width: 1.1),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         labelStyle: const TextStyle(
           fontFamily: fontFamily,
           fontSize: 12.5,
@@ -104,7 +104,7 @@ class AppTheme {
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
           side: const BorderSide(color: AppColors.borderStrong, width: 1.1),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
           selectedBackgroundColor: AppColors.primary,
           selectedForegroundColor: Colors.white,
           textStyle: const TextStyle(
@@ -124,19 +124,19 @@ class AppTheme {
           fontWeight: FontWeight.w500,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(6),
           borderSide: const BorderSide(color: AppColors.borderStrong, width: 1.2),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(6),
           borderSide: const BorderSide(color: AppColors.borderStrong, width: 1.2),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(6),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(6),
           borderSide: const BorderSide(color: AppColors.danger, width: 1.4),
         ),
       ),
@@ -146,7 +146,7 @@ class AppTheme {
           foregroundColor: Colors.white,
           minimumSize: const Size(0, 50),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(6),
             side: BorderSide(color: AppColors.royalGold.withValues(alpha: 0.35), width: 1),
           ),
           textStyle: const TextStyle(
@@ -163,7 +163,7 @@ class AppTheme {
           foregroundColor: AppColors.primary,
           minimumSize: const Size(0, 48),
           side: const BorderSide(color: AppColors.primary, width: 1.3),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
           textStyle: const TextStyle(
             fontFamily: fontFamily,
             fontSize: 14,
@@ -174,6 +174,7 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.cardBg,
         indicatorColor: AppColors.royalGoldLight,
+        indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         surfaceTintColor: Colors.transparent,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -189,6 +190,23 @@ class AppTheme {
             color: states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textSecondary,
           );
         }),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.cardBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(6),
+          side: const BorderSide(color: AppColors.border, width: 1.2),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.cardBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
     );
   }
@@ -235,7 +253,7 @@ class AppTheme {
         color: AppColors.riderCard,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(6),
           side: const BorderSide(color: AppColors.riderBorder, width: 1.2),
         ),
         margin: EdgeInsets.zero,
@@ -244,7 +262,7 @@ class AppTheme {
         backgroundColor: AppColors.riderCard,
         selectedColor: AppColors.riderAccent.withValues(alpha: 0.2),
         side: const BorderSide(color: AppColors.riderBorder, width: 1.2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         labelStyle: const TextStyle(
           fontFamily: fontFamily,
           fontSize: 12.5,
@@ -257,7 +275,7 @@ class AppTheme {
           backgroundColor: AppColors.riderAccent,
           foregroundColor: const Color(0xFF062016),
           minimumSize: const Size(0, 52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
           textStyle: const TextStyle(
             fontFamily: fontFamily,
             fontSize: 16,
@@ -265,6 +283,23 @@ class AppTheme {
           ),
           elevation: 0,
         ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.riderCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(6),
+          side: const BorderSide(color: AppColors.riderBorder, width: 1.2),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.riderCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
     );
   }

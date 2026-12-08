@@ -320,7 +320,7 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                   child: const Icon(Icons.recycling, color: AppColors.primary, size: 20),
                 ),
@@ -520,7 +520,7 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
           ),
           const SizedBox(height: 8),
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(6),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
@@ -538,7 +538,7 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: earnedDays.contains(m.$1) ? AppColors.successBg : AppColors.surfaceBg,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(
                       color: earnedDays.contains(m.$1) ? AppColors.success : AppColors.border,
                     ),

@@ -484,7 +484,7 @@ class _RiderShellState extends State<RiderShell> {
                           ),
                           const SizedBox(height: 6),
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(6),
                             child: LinearProgressIndicator(
                               value: progress,
                               minHeight: 8,
@@ -518,7 +518,7 @@ class _RiderShellState extends State<RiderShell> {
                                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                         decoration: BoxDecoration(
                                           color: AppColors.riderBg,
-                                          borderRadius: BorderRadius.circular(10),
+                                          borderRadius: BorderRadius.circular(6),
                                           border: Border.all(color: AppColors.riderBorder),
                                         ),
                                         child: Text(

@@ -266,7 +266,7 @@ class _ConsumerCatalogueTabState extends State<ConsumerCatalogueTab> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(p.imageEmoji, style: const TextStyle(fontSize: 28)),
                     ),

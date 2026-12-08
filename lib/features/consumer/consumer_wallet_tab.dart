@@ -269,7 +269,7 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(
                 color: AppColors.royalGold.withValues(alpha: 0.6),
                 width: 1.2,

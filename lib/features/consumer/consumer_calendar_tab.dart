@@ -184,7 +184,7 @@ class _ConsumerCalendarTabState extends State<ConsumerCalendarTab> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: bg,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(6),
                     border: st != null ? Border.all(color: fg.withValues(alpha: 0.4)) : null,
                   ),
                   child: Text(

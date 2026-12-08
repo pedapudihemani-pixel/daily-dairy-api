@@ -26,7 +26,7 @@ class AppCard extends StatelessWidget {
     final content = Container(
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: border, width: 1.25),
         boxShadow: isDark
             ? null
@@ -47,7 +47,7 @@ class AppCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(6),
         child: content,
       ),
     );

@@ -282,7 +282,7 @@ class _RoyalSplashScreenState extends State<RoyalSplashScreen>
                             height: 3.5,
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(6),
                             ),
                             alignment: Alignment.centerLeft,
                             child: FractionallySizedBox(
@@ -292,7 +292,7 @@ class _RoyalSplashScreenState extends State<RoyalSplashScreen>
                                   gradient: const LinearGradient(
                                     colors: [AppColors.royalGold, Color(0xFFFFE7A8)],
                                   ),
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: BorderRadius.circular(6),
                                 ),
                               ),
                             ),
