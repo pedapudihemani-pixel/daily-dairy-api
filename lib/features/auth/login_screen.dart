@@ -16,32 +16,51 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _phoneCtrl = TextEditingController(text: '9876543210');
   final _otpCtrl = TextEditingController(text: '123456');
-  late final TextEditingController _serverCtrl;
   bool _otpSent = false;
   bool _loading = false;
-  bool _showServerConfig = false;
   String? _statusMsg;
   String? _errorMsg;
 
   static const _demoAccounts = [
-    ('Consumer (Active)', '9876543210', 'Active sub, ₹850 wallet, 6-day streak', Icons.person),
-    ('Consumer (New)', '9876543211', 'No sub yet, eligible for FIRST7 ₹1 milk', Icons.person_add_alt_1),
-    ('Rider (Morning Route)', '9000000001', 'Ravi Kumar — Indiranagar / Koramangala', Icons.delivery_dining),
-    ('Admin (Operations)', '9999999999', 'Full ops, demand sheet, offers & settings', Icons.admin_panel_settings),
+    ('Consumer', '9876543210', 'Active subscription', Icons.person_outline),
+    ('New User', '9876543211', 'First-time subscriber', Icons.person_add_outlined),
+    ('Rider', '9000000001', 'Morning route', Icons.delivery_dining_outlined),
+    ('Admin', '9999999999', 'Operations panel', Icons.admin_panel_settings_outlined),
   ];
-
-  @override
-  void initState() {
-    super.initState();
-    _serverCtrl = TextEditingController(text: widget.app.api.baseUrl);
-  }
 
   @override
   void dispose() {
     _phoneCtrl.dispose();
     _otpCtrl.dispose();
-    _serverCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _openServerSettings() async {
+    final ctrl = TextEditingController(text: widget.app.api.baseUrl);
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Server Endpoint'),
+        content: TextField(
+          controller: ctrl,
+          decoration: const InputDecoration(
+            labelText: 'API Base URL',
+            hintText: 'http://localhost:4000',
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (saved != null && saved.isNotEmpty) {
+      await widget.app.updateServerUrl(saved);
+      if (mounted) setState(() => _errorMsg = null);
+    }
   }
 
   Future<void> _sendOtp() async {
@@ -51,14 +70,15 @@ class _LoginScreenState extends State<LoginScreen> {
       _statusMsg = null;
     });
     try {
-      await widget.app.updateServerUrl(_serverCtrl.text);
-      final msg = await widget.app.requestOtp(_phoneCtrl.text.trim());
-      setState(() {
-        _otpSent = true;
-        _statusMsg = msg;
-      });
+      await widget.app.requestOtp(_phoneCtrl.text.trim());
+      if (mounted) {
+        setState(() {
+          _otpSent = true;
+          _statusMsg = 'OTP sent to +91 ${_phoneCtrl.text.trim()}';
+        });
+      }
     } catch (e) {
-      setState(() => _errorMsg = e.toString());
+      if (mounted) setState(() => _errorMsg = e.toString());
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -70,13 +90,12 @@ class _LoginScreenState extends State<LoginScreen> {
       _errorMsg = null;
     });
     try {
-      await widget.app.updateServerUrl(_serverCtrl.text);
       await widget.app.verifyOtp(
         phone: _phoneCtrl.text.trim(),
         otp: _otpCtrl.text.trim(),
       );
     } catch (e) {
-      setState(() => _errorMsg = e.toString());
+      if (mounted) setState(() => _errorMsg = e.toString());
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -86,208 +105,225 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Brand Hero
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppColors.primary, AppColors.primaryDark],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+        child: Stack(
+          children: [
+            Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Brand Header
+                      Container(
+                        padding: const EdgeInsets.all(22),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [AppColors.primary, AppColors.primaryDark],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.16),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(Icons.water_drop_rounded, color: Colors.white, size: 24),
+                                ),
+                                const SizedBox(width: 12),
+                                const Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Daily Dairy',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: -0.5,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Fresh morning delivery • 5:00 – 7:00 AM',
+                                      style: TextStyle(color: Colors.white70, fontSize: 12.5),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
+                      const SizedBox(height: 18),
+
+                      // Sign-In Form Card
+                      AppCard(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text('🥛', style: TextStyle(fontSize: 32)),
-                            SizedBox(width: 10),
-                            Text(
-                              'Daily Dairy',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 26,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.5,
+                            const Text(
+                              'Sign In',
+                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 14),
+                            TextField(
+                              controller: _phoneCtrl,
+                              keyboardType: TextInputType.phone,
+                              decoration: const InputDecoration(
+                                labelText: 'Phone Number',
+                                prefixText: '+91 ',
+                                prefixIcon: Icon(Icons.phone_outlined),
                               ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _otpCtrl,
+                              keyboardType: TextInputType.number,
+                              decoration: const InputDecoration(
+                                labelText: 'OTP',
+                                prefixIcon: Icon(Icons.lock_outline),
+                              ),
+                            ),
+                            if (_statusMsg != null) ...[
+                              const SizedBox(height: 10),
+                              Text(
+                                _statusMsg!,
+                                style: const TextStyle(
+                                  color: AppColors.success,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                            if (_errorMsg != null) ...[
+                              const SizedBox(height: 10),
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: AppColors.dangerBg,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  _errorMsg!,
+                                  style: const TextStyle(
+                                    color: AppColors.danger,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: _loading ? null : _sendOtp,
+                                    child: Text(_otpSent ? 'Resend' : 'Get OTP'),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  flex: 2,
+                                  child: PrimaryButton(
+                                    label: 'Continue',
+                                    icon: Icons.arrow_forward_rounded,
+                                    loading: _loading,
+                                    onPressed: _verifyAndSignIn,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                        SizedBox(height: 8),
-                        Text(
-                          'Farm-fresh morning milk & dairy delivered to Bengaluru homes between 5:00 – 7:00 AM IST.',
-                          style: TextStyle(color: Colors.white70, fontSize: 13.5),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
+                      ),
 
-                  // Login Card
-                  AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Text(
-                          'Sign in with Phone & OTP',
-                          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Use mock OTP 123456 for any demo account below.',
-                          style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
-                        ),
-                        const SizedBox(height: 16),
-                        TextField(
-                          controller: _phoneCtrl,
-                          keyboardType: TextInputType.phone,
-                          decoration: const InputDecoration(
-                            labelText: 'Phone Number',
-                            prefixText: '+91 ',
-                            prefixIcon: Icon(Icons.phone_outlined),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _otpCtrl,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'OTP (Mock: 123456)',
-                            prefixIcon: Icon(Icons.lock_outline),
-                          ),
-                        ),
-                        if (_statusMsg != null) ...[
-                          const SizedBox(height: 10),
-                          Text(
-                            _statusMsg!,
-                            style: const TextStyle(color: AppColors.success, fontSize: 12.5, fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                        if (_errorMsg != null) ...[
-                          const SizedBox(height: 10),
-                          Text(
-                            _errorMsg!,
-                            style: const TextStyle(color: AppColors.danger, fontSize: 12.5, fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: _loading ? null : _sendOtp,
-                                child: Text(_otpSent ? 'Resend OTP' : 'Send OTP'),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              flex: 2,
-                              child: PrimaryButton(
-                                label: 'Sign In',
-                                icon: Icons.login,
-                                loading: _loading,
-                                onPressed: _verifyAndSignIn,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+                      const SizedBox(height: 16),
 
-                  const SizedBox(height: 16),
-
-                  // Quick-fill demo roles for reviewers
-                  AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Quick-Fill Test Logins',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                      // Compact Role Switcher Grid
+                      const Padding(
+                        padding: EdgeInsets.only(left: 4, bottom: 8),
+                        child: Text(
+                          'Quick Demo Access',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                        const SizedBox(height: 10),
-                        for (final acc in _demoAccounts)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(10),
+                      ),
+                      GridView.count(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 8,
+                        crossAxisSpacing: 8,
+                        childAspectRatio: 2.35,
+                        children: [
+                          for (final acc in _demoAccounts)
+                            AppCard(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              borderColor: _phoneCtrl.text == acc.$2 ? AppColors.primary : AppColors.border,
+                              color: _phoneCtrl.text == acc.$2 ? AppColors.primaryLight : Colors.white,
                               onTap: () {
                                 _phoneCtrl.text = acc.$2;
                                 _otpCtrl.text = '123456';
                                 setState(() => _errorMsg = null);
                               },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: AppColors.surfaceBg,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: _phoneCtrl.text == acc.$2 ? AppColors.primary : AppColors.border,
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(acc.$4, size: 18, color: AppColors.primary),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            '${acc.$1}  •  ${acc.$2}',
-                                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-                                          ),
-                                          Text(
-                                            acc.$3,
-                                            style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
-                                          ),
-                                        ],
-                                      ),
+                              child: Row(
+                                children: [
+                                  Icon(acc.$4, size: 18, color: AppColors.primary),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          acc.$1,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                                        ),
+                                        Text(
+                                          acc.$3,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                                        ),
+                                      ],
                                     ),
-                                    const Icon(Icons.chevron_right, size: 18, color: AppColors.textSecondary),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // Collapsible Backend URL Switcher
-                  TextButton.icon(
-                    onPressed: () => setState(() => _showServerConfig = !_showServerConfig),
-                    icon: const Icon(Icons.dns_outlined, size: 16),
-                    label: Text(_showServerConfig ? 'Hide API Server URL' : 'Backend API URL: ${widget.app.api.baseUrl}'),
-                  ),
-                  if (_showServerConfig)
-                    AppCard(
-                      padding: const EdgeInsets.all(12),
-                      child: TextField(
-                        controller: _serverCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Hosted Backend URL',
-                          hintText: 'https://daily-dairy-api.onrender.com',
-                        ),
+                        ],
                       ),
-                    ),
-                ],
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton(
+                tooltip: 'Server Settings',
+                icon: const Icon(Icons.settings_outlined, color: AppColors.textSecondary),
+                onPressed: _openServerSettings,
+              ),
+            ),
+          ],
         ),
       ),
     );

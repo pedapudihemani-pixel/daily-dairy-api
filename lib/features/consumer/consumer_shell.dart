@@ -54,7 +54,15 @@ class _ConsumerShellState extends State<ConsumerShell> {
       appBar: AppBar(
         title: Row(
           children: [
-            const Text('🥛 '),
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE6F4ED),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.water_drop_rounded, color: Color(0xFF1B6B4A), size: 18),
+            ),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
                 widget.app.currentUser?.name ?? 'Daily Dairy',

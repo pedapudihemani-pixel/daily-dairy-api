@@ -106,9 +106,9 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.bolt, color: AppColors.primary),
+                      Icon(Icons.account_balance_wallet_outlined, color: AppColors.primary),
                       SizedBox(width: 8),
-                      Text('Recharge via Razorpay Test Mode', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                      Text('Recharge Wallet', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -172,19 +172,19 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                     InfoBanner.warning(title: 'Offer Requirement', message: previewErr!),
 
                   const SizedBox(height: 14),
-                  const Text('Razorpay Test Method', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const Text('Payment Method', style: TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   SegmentedButton<String>(
                     segments: const [
-                      ButtonSegment(value: 'UPI (success@razorpay)', label: Text('Test UPI')),
-                      ButtonSegment(value: 'Card (4111 •••• 1111)', label: Text('Test Card')),
+                      ButtonSegment(value: 'UPI (success@razorpay)', label: Text('UPI')),
+                      ButtonSegment(value: 'Card (4111 •••• 1111)', label: Text('Card')),
                     ],
                     selected: {paymentMethod},
                     onSelectionChanged: (s) => setModalState(() => paymentMethod = s.first),
                   ),
                   const SizedBox(height: 18),
                   PrimaryButton(
-                    label: 'Pay ₹$selectedRupees (Test Mode)',
+                    label: 'Pay ₹$selectedRupees via Razorpay',
                     icon: Icons.verified_user_outlined,
                     loading: processing,
                     onPressed: () async {
@@ -295,7 +295,7 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                   ),
                   onPressed: () => _openRazorpayRechargeSheet(offers),
                   icon: const Icon(Icons.add_circle_outline),
-                  label: const Text('Recharge Wallet (Razorpay Test)'),
+                  label: const Text('Recharge Wallet'),
                 ),
               ],
             ),

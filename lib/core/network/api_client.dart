@@ -53,31 +53,42 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> get(String path, {Map<String, String>? query}) async {
-    final resp = await _http
+    return _send(() => _http
         .get(_uri(path, query), headers: _headers())
-        .timeout(const Duration(seconds: 15));
-    return _handleResponse(resp);
+        .timeout(const Duration(seconds: 15)));
   }
 
   Future<Map<String, dynamic>> post(String path, [Map<String, dynamic>? body]) async {
-    final resp = await _http
+    return _send(() => _http
         .post(_uri(path), headers: _headers(), body: jsonEncode(body ?? {}))
-        .timeout(const Duration(seconds: 15));
-    return _handleResponse(resp);
+        .timeout(const Duration(seconds: 15)));
   }
 
   Future<Map<String, dynamic>> put(String path, [Map<String, dynamic>? body]) async {
-    final resp = await _http
+    return _send(() => _http
         .put(_uri(path), headers: _headers(), body: jsonEncode(body ?? {}))
-        .timeout(const Duration(seconds: 15));
-    return _handleResponse(resp);
+        .timeout(const Duration(seconds: 15)));
   }
 
   Future<Map<String, dynamic>> patch(String path, [Map<String, dynamic>? body]) async {
-    final resp = await _http
+    return _send(() => _http
         .patch(_uri(path), headers: _headers(), body: jsonEncode(body ?? {}))
-        .timeout(const Duration(seconds: 15));
-    return _handleResponse(resp);
+        .timeout(const Duration(seconds: 15)));
+  }
+
+  Future<Map<String, dynamic>> _send(Future<http.Response> Function() request) async {
+    try {
+      final resp = await request();
+      return _handleResponse(resp);
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw ApiException(
+        statusCode: 0,
+        code: 'NETWORK_UNREACHABLE',
+        message: 'Cannot connect to server ($baseUrl). Please check your connection or start the backend.',
+      );
+    }
   }
 
   Map<String, dynamic> _handleResponse(http.Response resp) {

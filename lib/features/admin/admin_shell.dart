@@ -43,7 +43,20 @@ class _AdminShellState extends State<AdminShell> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('🥛 Daily Dairy — Ops Admin'),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE6F4ED),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.water_drop_rounded, color: Color(0xFF1B6B4A), size: 18),
+            ),
+            const SizedBox(width: 10),
+            const Text('Daily Dairy Admin'),
+          ],
+        ),
         actions: [
           IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: _refresh),
           IconButton(tooltip: 'Sign out', icon: const Icon(Icons.logout), onPressed: widget.app.logout),
