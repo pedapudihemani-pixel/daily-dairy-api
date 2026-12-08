@@ -1,0 +1,374 @@
+import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/formatters.dart';
+import '../../models/models.dart';
+import '../../state/app_controller.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/empty_state_view.dart';
+import '../../widgets/info_banner.dart';
+import '../../widgets/primary_button.dart';
+import '../../widgets/section_header.dart';
+
+class ConsumerWalletTab extends StatefulWidget {
+  final AppController app;
+  final VoidCallback onRecharged;
+
+  const ConsumerWalletTab({
+    super.key,
+    required this.app,
+    required this.onRecharged,
+  });
+
+  @override
+  State<ConsumerWalletTab> createState() => _ConsumerWalletTabState();
+}
+
+class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
+  bool _loading = true;
+  String? _error;
+  Map<String, dynamic>? _wallet;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final res = await widget.app.api.get('/api/consumer/wallet');
+      if (mounted) setState(() => _wallet = res);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _openRazorpayRechargeSheet(List<OfferModel> offers) async {
+    int selectedRupees = 2000;
+    String? selectedOfferCode = offers.where((o) => o.eligible).isNotEmpty
+        ? offers.firstWhere((o) => o.eligible).code
+        : null;
+    String paymentMethod = 'UPI (success@razorpay)';
+    Map<String, dynamic>? preview;
+    String? previewErr;
+    bool processing = false;
+
+    Future<void> refreshPreview(StateSetter setModalState) async {
+      if (selectedOfferCode == null) {
+        setModalState(() {
+          preview = null;
+          previewErr = null;
+        });
+        return;
+      }
+      try {
+        final res = await widget.app.api.post('/api/payments/preview-offer', {
+          'amountPaise': selectedRupees * 100,
+          'offerCode': selectedOfferCode,
+        });
+        setModalState(() {
+          preview = res;
+          previewErr = null;
+        });
+      } catch (e) {
+        setModalState(() {
+          preview = null;
+          previewErr = e.toString();
+        });
+      }
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final bonusPaise = (preview?['bonusPaise'] as num?)?.toInt() ?? 0;
+          final totalCreditPaise = selectedRupees * 100 + bonusPaise;
+
+          return Padding(
+            padding: EdgeInsets.only(
+              left: 20,
+              right: 20,
+              top: 20,
+              bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.bolt, color: AppColors.primary),
+                      SizedBox(width: 8),
+                      Text('Recharge via Razorpay Test Mode', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  const Text('Select Amount', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [500, 1000, 1500, 2000, 3000].map((amt) {
+                      return ChoiceChip(
+                        label: Text('₹$amt'),
+                        selected: selectedRupees == amt,
+                        onSelected: (_) {
+                          setModalState(() => selectedRupees = amt);
+                          refreshPreview(setModalState);
+                        },
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Offer selection
+                  if (offers.isNotEmpty) ...[
+                    const Text('Apply Offer (Server-Calculated)', style: TextStyle(fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        ChoiceChip(
+                          label: const Text('No Offer'),
+                          selected: selectedOfferCode == null,
+                          onSelected: (_) {
+                            setModalState(() {
+                              selectedOfferCode = null;
+                              preview = null;
+                              previewErr = null;
+                            });
+                          },
+                        ),
+                        ...offers.map((o) => ChoiceChip(
+                              label: Text('${o.code} (+${AppFormatters.rupees(o.valuePaise)})'),
+                              selected: selectedOfferCode == o.code,
+                              onSelected: o.eligible
+                                  ? (_) {
+                                      setModalState(() => selectedOfferCode = o.code);
+                                      refreshPreview(setModalState);
+                                    }
+                                  : null,
+                            )),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+
+                  if (preview != null && bonusPaise > 0)
+                    InfoBanner.success(
+                      title: 'Saving Applied: +${AppFormatters.rupees(bonusPaise)} Bonus',
+                      message: 'You pay ₹$selectedRupees and receive ${AppFormatters.rupees(totalCreditPaise)} in your wallet!',
+                    )
+                  else if (previewErr != null)
+                    InfoBanner.warning(title: 'Offer Requirement', message: previewErr!),
+
+                  const SizedBox(height: 14),
+                  const Text('Razorpay Test Method', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  SegmentedButton<String>(
+                    segments: const [
+                      ButtonSegment(value: 'UPI (success@razorpay)', label: Text('Test UPI')),
+                      ButtonSegment(value: 'Card (4111 •••• 1111)', label: Text('Test Card')),
+                    ],
+                    selected: {paymentMethod},
+                    onSelectionChanged: (s) => setModalState(() => paymentMethod = s.first),
+                  ),
+                  const SizedBox(height: 18),
+                  PrimaryButton(
+                    label: 'Pay ₹$selectedRupees (Test Mode)',
+                    icon: Icons.verified_user_outlined,
+                    loading: processing,
+                    onPressed: () async {
+                      setModalState(() => processing = true);
+                      try {
+                        // Step 1: Create order on backend (secret never leaves backend)
+                        final order = await widget.app.api.post('/api/payments/razorpay/order', {
+                          'amountPaise': selectedRupees * 100,
+                          if (selectedOfferCode != null && previewErr == null) 'offerCode': selectedOfferCode,
+                        });
+                        // Step 2: Complete Razorpay test mode payment + server-side HMAC verification
+                        final verified = await widget.app.api.post('/api/payments/razorpay/test-complete', {
+                          'razorpayOrderId': order['razorpayOrderId'],
+                          'paymentMethod': paymentMethod,
+                        });
+                        if (!ctx.mounted) return;
+                        Navigator.pop(ctx);
+                        final credited = (verified['creditedPaise'] as num?)?.toInt() ?? 0;
+                        final bonus = (verified['bonusPaise'] as num?)?.toInt() ?? 0;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Payment verified! Credited ${AppFormatters.rupees(credited)}${bonus > 0 ? ' + ${AppFormatters.rupees(bonus)} offer bonus' : ''}.',
+                            ),
+                          ),
+                        );
+                        await _load();
+                        widget.onRecharged();
+                      } catch (e) {
+                        setModalState(() => processing = false);
+                        if (!ctx.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(e.toString()), backgroundColor: AppColors.danger),
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_error != null) {
+      return EmptyStateView(
+        icon: Icons.account_balance_wallet_outlined,
+        title: 'Failed to load wallet',
+        message: _error!,
+        actionLabel: 'Retry',
+        onAction: _load,
+      );
+    }
+
+    final balancePaise = (_wallet!['balancePaise'] as num?)?.toInt() ?? 0;
+    final lowBalance = _wallet!['lowBalanceWarning'] == true;
+    final daysCovered = _wallet!['daysCovered'];
+    final txs = ((_wallet!['transactions'] as List<dynamic>?) ?? [])
+        .map((e) => WalletTransactionModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+    final offers = ((_wallet!['rechargeOffers'] as List<dynamic>?) ?? [])
+        .map((e) => OfferModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          // Balance Hero Card
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AppColors.primary, AppColors.primaryDark],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Prepaid Wallet Balance', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                const SizedBox(height: 6),
+                Text(
+                  AppFormatters.rupees(balancePaise),
+                  style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800),
+                ),
+                if (daysCovered != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'Covers ~$daysCovered days of your current subscription',
+                    style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppColors.primaryDark,
+                  ),
+                  onPressed: () => _openRazorpayRechargeSheet(offers),
+                  icon: const Icon(Icons.add_circle_outline),
+                  label: const Text('Recharge Wallet (Razorpay Test)'),
+                ),
+              ],
+            ),
+          ),
+
+          if (lowBalance) ...[
+            const SizedBox(height: 12),
+            InfoBanner.danger(
+              title: 'Low Balance Warning',
+              message: (_wallet!['warningMessage'] as String?) ?? 'Balance covers fewer than 2 days.',
+            ),
+          ],
+
+          const SizedBox(height: 20),
+          const SectionHeader(
+            title: 'Wallet Statement',
+            subtitle: 'Every deduction, credit, offer bonus & milestone reward',
+          ),
+          const SizedBox(height: 10),
+
+          if (txs.isEmpty)
+            const AppCard(
+              child: EmptyStateView(
+                icon: Icons.receipt_long_outlined,
+                title: 'No transactions yet',
+                message: 'Recharge your wallet to get started.',
+              ),
+            )
+          else
+            for (final tx in txs)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: AppCard(
+                  padding: const EdgeInsets.all(13),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 18,
+                        backgroundColor: tx.amountPaise >= 0 ? AppColors.successBg : AppColors.dangerBg,
+                        child: Icon(
+                          tx.amountPaise >= 0 ? Icons.arrow_downward : Icons.arrow_upward,
+                          size: 18,
+                          color: tx.amountPaise >= 0 ? AppColors.success : AppColors.danger,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(tx.description, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${tx.createdAt} • Bal: ${AppFormatters.rupees(tx.balanceAfterPaise)}',
+                              style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        AppFormatters.rupees(tx.amountPaise, showSign: true),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14.5,
+                          color: tx.amountPaise >= 0 ? AppColors.success : AppColors.danger,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}

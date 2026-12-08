@@ -1,30 +1,93 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:daily_dairy/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:daily_dairy/core/storage/offline_queue.dart';
+import 'package:daily_dairy/core/utils/formatters.dart';
+import 'package:daily_dairy/widgets/quantity_stepper.dart';
+import 'package:daily_dairy/widgets/status_badge.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('AppFormatters formats Indian rupees cleanly', () {
+    expect(AppFormatters.rupees(6000), '₹60');
+    expect(AppFormatters.rupees(200000), '₹2,000');
+    expect(AppFormatters.rupees(-4500), '-₹45');
+    expect(AppFormatters.rupees(10000, showSign: true), '+₹100');
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('OfflineQueueStorage enqueues, deduplicates by deliveryId, and removes by key', () async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = OfflineQueueStorage();
 
-    // Tap the '+' icon and trigger a frame.
+    await storage.enqueue(const OfflineDeliveryAction(
+      idempotencyKey: 'k1',
+      deliveryId: 'del_1',
+      status: 'delivered',
+      proofLat: 12.97,
+      proofLng: 77.64,
+      clientTimestampMs: 1700000000000,
+    ));
+    // Re-enqueuing same deliveryId replaces locally instead of duplicating
+    await storage.enqueue(const OfflineDeliveryAction(
+      idempotencyKey: 'k2',
+      deliveryId: 'del_1',
+      status: 'delivered',
+      proofLat: 12.97,
+      proofLng: 77.64,
+      clientTimestampMs: 1700000005000,
+    ));
+
+    final pending = await storage.getPendingActions();
+    expect(pending.length, 1);
+    expect(pending.first.idempotencyKey, 'k2');
+
+    await storage.removeByKeys({'k2'});
+    expect((await storage.getPendingActions()).isEmpty, true);
+  });
+
+  testWidgets('QuantityStepper increments and decrements within bounds', (tester) async {
+    int qty = 2;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => QuantityStepper(
+              value: qty,
+              min: 1,
+              max: 5,
+              onChanged: (v) => setState(() => qty = v),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('2'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.add));
     await tester.pump();
+    expect(find.text('3'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.remove));
+    await tester.pump();
+    expect(find.text('2'), findsOneWidget);
+  });
+
+  testWidgets('StatusBadge renders semantic delivery labels', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              StatusBadge.fromDeliveryStatus('delivered'),
+              StatusBadge.fromDeliveryStatus('not_delivered'),
+              StatusBadge.fromDeliveryStatus('skipped'),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Delivered'), findsOneWidget);
+    expect(find.text('Not Delivered'), findsOneWidget);
+    expect(find.text('Skipped'), findsOneWidget);
   });
 }
