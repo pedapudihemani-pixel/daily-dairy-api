@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/models.dart';
@@ -27,11 +29,75 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
   bool _loading = true;
   String? _error;
   Map<String, dynamic>? _wallet;
+  Razorpay? _razorpay;
+  String? _pendingMethod;
+
+  bool get _supportsNativeRazorpay =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   @override
   void initState() {
     super.initState();
+    if (_supportsNativeRazorpay) {
+      _razorpay = Razorpay();
+      _razorpay!.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handleRazorpaySuccess);
+      _razorpay!.on(Razorpay.EVENT_PAYMENT_ERROR, _handleRazorpayError);
+      _razorpay!.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
+    }
     _load();
+  }
+
+  @override
+  void dispose() {
+    _razorpay?.clear();
+    super.dispose();
+  }
+
+  Future<void> _handleRazorpaySuccess(PaymentSuccessResponse response) async {
+    try {
+      final verified = await widget.app.api.post('/api/payments/razorpay/verify', {
+        'razorpayOrderId': response.orderId,
+        'razorpayPaymentId': response.paymentId,
+        'razorpaySignature': response.signature,
+        'paymentMethod': _pendingMethod ?? 'Razorpay Test',
+      });
+      if (!mounted) return;
+      final credited = (verified['creditedPaise'] as num?)?.toInt() ?? 0;
+      final bonus = (verified['bonusPaise'] as num?)?.toInt() ?? 0;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Payment verified! Credited ${AppFormatters.rupees(credited)}${bonus > 0 ? ' + ${AppFormatters.rupees(bonus)} offer bonus' : ''}.',
+          ),
+        ),
+      );
+      await _load();
+      widget.onRecharged();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Verification failed: $e'), backgroundColor: AppColors.danger),
+      );
+    }
+  }
+
+  void _handleRazorpayError(PaymentFailureResponse response) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Payment cancelled or failed: ${response.message ?? response.code}'),
+        backgroundColor: AppColors.danger,
+      ),
+    );
+  }
+
+  void _handleExternalWallet(ExternalWalletResponse response) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('External wallet selected: ${response.walletName}')),
+    );
   }
 
   Future<void> _load() async {
@@ -129,7 +195,6 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                   ),
                   const SizedBox(height: 14),
 
-                  // Offer selection
                   if (offers.isNotEmpty) ...[
                     const Text('Apply Offer (Server-Calculated)', style: TextStyle(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
@@ -195,7 +260,30 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                           'amountPaise': selectedRupees * 100,
                           if (selectedOfferCode != null && previewErr == null) 'offerCode': selectedOfferCode,
                         });
-                        // Step 2: Complete Razorpay test mode payment + server-side HMAC verification
+
+                        final mode = order['mode'] as String?;
+                        _pendingMethod = paymentMethod;
+
+                        // Step 2A: If real Razorpay Test Mode keys are active on backend, open official Razorpay SDK
+                        if (mode == 'razorpay_test_live' && _razorpay != null) {
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          final user = widget.app.currentUser;
+                          _razorpay!.open({
+                            'key': order['razorpayKeyId'],
+                            'amount': order['amountPaise'],
+                            'order_id': order['razorpayOrderId'],
+                            'name': 'Daily Dairy',
+                            'description': 'Prepaid Milk Wallet Recharge',
+                            'prefill': {
+                              'contact': user?.phone ?? '9876543210',
+                              'email': '${user?.phone ?? 'customer'}@dailydairy.test',
+                            },
+                            'theme': {'color': '#0F3D2E'},
+                          });
+                          return;
+                        }
+
+                        // Step 2B: Fallback test-mode completion using same server-side HMAC verification
                         final verified = await widget.app.api.post('/api/payments/razorpay/test-complete', {
                           'razorpayOrderId': order['razorpayOrderId'],
                           'paymentMethod': paymentMethod,
