@@ -107,10 +107,14 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                 ),
               ),
-              SafeArea(
-                child: Column(
-                  children: [
-                    const Spacer(flex: 5),
+              Positioned.fill(
+                child: SafeArea(
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        const Spacer(flex: 5),
                     // bottle logo
                     AnimatedBuilder(
                       animation: Listenable.merge([_c, _loop]),
@@ -188,7 +192,7 @@ class _SplashScreenState extends State<SplashScreen>
                         ),
                       ),
                     ),
-                    const Spacer(flex: 6),
+                    const Spacer(flex: 5),
                     // loader
                     AnimatedBuilder(
                       animation: Listenable.merge([_barIn, _bar]),
@@ -220,7 +224,9 @@ class _SplashScreenState extends State<SplashScreen>
                       dy: 0,
                     ),
                     const SizedBox(height: 32),
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
