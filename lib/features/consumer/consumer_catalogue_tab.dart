@@ -5,6 +5,7 @@ import '../../models/models.dart';
 import '../../state/app_controller.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/empty_state_view.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/product_avatar.dart';
 import '../../widgets/quantity_stepper.dart';
 
@@ -259,7 +260,9 @@ class _ConsumerCatalogueTabState extends State<ConsumerCatalogueTab> {
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, i) {
                 final p = filtered[i];
-                return AppCard(
+                return FadeSlideIn(
+                  index: i,
+                  child: AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -322,7 +325,8 @@ class _ConsumerCatalogueTabState extends State<ConsumerCatalogueTab> {
                 ),
               ],
             ),
-          );
+                  ),
+                );
               },
             ),
           ),
