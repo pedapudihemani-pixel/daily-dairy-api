@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -120,7 +121,11 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
     String? selectedOfferCode = offers.where((o) => o.eligible).isNotEmpty
         ? offers.firstWhere((o) => o.eligible).code
         : null;
-    String paymentMethod = 'UPI (success@razorpay)';
+    String paymentMethod = 'UPI';
+    final upiCtrl = TextEditingController(text: 'success@razorpay');
+    final cardNumberCtrl = TextEditingController(text: '4111 1111 1111 1111');
+    final cardExpiryCtrl = TextEditingController(text: '12/29');
+    final cardCvvCtrl = TextEditingController(text: '123');
     Map<String, dynamic>? preview;
     String? previewErr;
     bool processing = false;
@@ -241,48 +246,71 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                   const SizedBox(height: 6),
                   SegmentedButton<String>(
                     segments: const [
-                      ButtonSegment(value: 'UPI (success@razorpay)', label: Text('UPI')),
-                      ButtonSegment(value: 'Card (4111 •••• 1111)', label: Text('Card')),
+                      ButtonSegment(value: 'UPI', label: Text('UPI')),
+                      ButtonSegment(value: 'Card', label: Text('Card')),
                     ],
                     selected: {paymentMethod},
                     onSelectionChanged: (s) => setModalState(() => paymentMethod = s.first),
                   ),
                   const SizedBox(height: 12),
 
-                  // Published Razorpay Test Credentials Box (Dummy Data Only)
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.royalGoldLight,
-                      borderRadius: BorderRadius.circular(AppTheme.radius),
-                      border: Border.all(color: AppColors.royalGold.withValues(alpha: 0.45)),
+                  if (paymentMethod == 'UPI')
+                    TextField(
+                      controller: upiCtrl,
+                      decoration: InputDecoration(
+                        labelText: 'Test UPI ID',
+                        prefixIcon: const Icon(Icons.account_balance_outlined, size: 19),
+                        suffixIcon: IconButton(
+                          tooltip: 'Copy UPI ID',
+                          icon: const Icon(Icons.copy_rounded, size: 18),
+                          onPressed: () {
+                            Clipboard.setData(ClipboardData(text: upiCtrl.text.trim()));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Copied test UPI ID')),
+                            );
+                          },
+                        ),
+                      ),
+                    )
+                  else ...[
+                    TextField(
+                      controller: cardNumberCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: 'Test Card Number',
+                        prefixIcon: const Icon(Icons.credit_card_outlined, size: 19),
+                        suffixIcon: IconButton(
+                          tooltip: 'Copy Card Number',
+                          icon: const Icon(Icons.copy_rounded, size: 18),
+                          onPressed: () {
+                            Clipboard.setData(ClipboardData(text: cardNumberCtrl.text.replaceAll(' ', '')));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Copied test card number')),
+                            );
+                          },
+                        ),
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(height: 10),
+                    Row(
                       children: [
-                        const Text(
-                          'RAZORPAY TEST DETAILS (NO REAL MONEY)',
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.0,
-                            color: Color(0xFF8C6214),
+                        Expanded(
+                          child: TextField(
+                            controller: cardExpiryCtrl,
+                            decoration: const InputDecoration(labelText: 'Expiry (MM/YY)'),
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          paymentMethod.startsWith('UPI')
-                              ? 'Test UPI ID: success@razorpay'
-                              : 'Test Card: 4111 1111 1111 1111  •  Exp: 12/29  •  CVV: 123',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: TextField(
+                            controller: cardCvvCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(labelText: 'CVV'),
                           ),
                         ),
                       ],
                     ),
-                  ),
+                  ],
                   const SizedBox(height: 16),
 
                   PrimaryButton(
@@ -291,6 +319,9 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                     loading: processing,
                     onPressed: () async {
                       setModalState(() => processing = true);
+                      final methodLabel = paymentMethod == 'UPI'
+                          ? 'UPI (${upiCtrl.text.trim()})'
+                          : 'Card (${cardNumberCtrl.text.trim()})';
                       try {
                         final order = await widget.app.api.post('/api/payments/razorpay/order', {
                           'amountPaise': selectedRupees * 100,
@@ -298,7 +329,7 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                         });
 
                         final mode = order['mode'] as String?;
-                        _pendingMethod = paymentMethod;
+                        _pendingMethod = methodLabel;
 
                         if (mode == 'razorpay_test_live' && _razorpay != null) {
                           if (ctx.mounted) Navigator.pop(ctx);
@@ -330,7 +361,7 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
 
                         final verified = await widget.app.api.post('/api/payments/razorpay/test-complete', {
                           'razorpayOrderId': order['razorpayOrderId'],
-                          'paymentMethod': paymentMethod,
+                          'paymentMethod': methodLabel,
                         });
                         if (!ctx.mounted) return;
                         Navigator.pop(ctx);
@@ -361,6 +392,9 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                         ? null
                         : () async {
                             setModalState(() => processing = true);
+                            final methodLabel = paymentMethod == 'UPI'
+                                ? 'UPI (${upiCtrl.text.trim()})'
+                                : 'Card (${cardNumberCtrl.text.trim()})';
                             try {
                               final order = await widget.app.api.post('/api/payments/razorpay/order', {
                                 'amountPaise': selectedRupees * 100,
@@ -368,7 +402,7 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                               });
                               final verified = await widget.app.api.post('/api/payments/razorpay/test-complete', {
                                 'razorpayOrderId': order['razorpayOrderId'],
-                                'paymentMethod': paymentMethod,
+                                'paymentMethod': methodLabel,
                               });
                               if (!ctx.mounted) return;
                               Navigator.pop(ctx);
