@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "569227521398",
+    "project_id": "bloc-8d69f",
+    "storage_bucket": "bloc-8d69f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569227521398:android:df5a29a626df87ae039e57",
+        "android_client_info": {
+          "package_name": "com.daily.dairy.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBq-25i48zSnxdEIZP0UXl90NKfrckpUxY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569227521398:android:33ffee9d534e5803039e57",
+        "android_client_info": {
+          "package_name": "com.example.flutter_blocmobilelogin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBq-25i48zSnxdEIZP0UXl90NKfrckpUxY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

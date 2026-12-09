@@ -1,4 +1,4 @@
-package com.example.daily_dairy
+package com.daily.dairy.app
 
 import io.flutter.embedding.android.FlutterActivity
 
