@@ -78,7 +78,7 @@ export function seedDatabase(db, nowMs = Date.now()) {
 
     const customerData = [
       // Demo Consumer 1: Active subscription, healthy balance, 6-day streak, 7 days history
-      ['usr_cust_01', '9876543210', 'Priya Sharma', '14, 12th Main, HAL 2nd Stage, Indiranagar, Bengaluru', 12.9718, 77.6412, 'Hang the insulated bag on the front gate', 'usr_rider_1', 85000, 6, 12, 3, 'prod_cow_milk', 2, 'daily'],
+      ['usr_cust_01', '9876543210', 'Hemani', '14, 12th Main, HAL 2nd Stage, Indiranagar, Bengaluru', 12.9718, 77.6412, 'Hang the insulated bag on the front gate', 'usr_rider_1', 85000, 6, 12, 3, 'prod_cow_milk', 2, 'daily'],
       // Demo Consumer 2: Brand new account with NO subscription (for testing new sign-up + FIRST7 offer)
       ['usr_cust_02', '9876543211', 'Arjun Mehta', '402, Palm Meadows Apt, Koramangala 4th Block, Bengaluru', 12.9352, 77.6245, 'Leave at door, do not ring bell', 'usr_rider_1', 0, 0, 0, 0, null, 0, null],
       // 18 more realistic Bengaluru customers (8 on Rider 1, 10 on Rider 2)
