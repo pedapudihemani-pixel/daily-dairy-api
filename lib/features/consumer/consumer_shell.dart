@@ -76,11 +76,6 @@ class _ConsumerShellState extends State<ConsumerShell> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
-            icon: const Icon(Icons.refresh),
-            onPressed: _triggerRefresh,
-          ),
-          IconButton(
             tooltip: 'Sign out',
             icon: const Icon(Icons.logout),
             onPressed: () => showConfirmLogoutDialog(context, onConfirm: widget.app.logout),
