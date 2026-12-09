@@ -52,3 +52,4 @@ backend/.env
 backend/data/*.sqlite
 backend/data/*.sqlite-shm
 backend/data/*.sqlite-wal
+backend/firebase-service-account.json

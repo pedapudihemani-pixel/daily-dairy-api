@@ -185,11 +185,26 @@ export function createDatabase(dbPath = ':memory:') {
       created_at TEXT NOT NULL,
       resolved_at TEXT
     );
+
+    CREATE TABLE IF NOT EXISTS notifications (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id),
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      type TEXT NOT NULL DEFAULT 'general',
+      is_read INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
   `);
 
-  // Safe migration for existing SQLite databases created before image_url was added
+  // Safe migrations for existing SQLite databases
   try {
     db.exec("ALTER TABLE products ADD COLUMN image_url TEXT DEFAULT '';");
+  } catch {
+    // Column already exists
+  }
+  try {
+    db.exec("ALTER TABLE users ADD COLUMN fcm_token TEXT DEFAULT '';");
   } catch {
     // Column already exists
   }

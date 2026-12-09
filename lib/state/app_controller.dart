@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/constants/api_config.dart';
 import '../core/network/api_client.dart';
+import '../core/services/push_notification_service.dart';
 import '../models/models.dart';
 
 class AppController extends ChangeNotifier {
@@ -32,6 +33,7 @@ class AppController extends ChangeNotifier {
         api.setToken(savedToken);
         final res = await api.get('/api/auth/me');
         currentUser = UserModel.fromJson(res['user'] as Map<String, dynamic>);
+        PushNotificationService.registerDeviceToken(api);
       }
     } catch (_) {
       // Clear stale token if backend unreachable or token invalid
@@ -71,6 +73,7 @@ class AppController extends ChangeNotifier {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_tokenPrefKey, token);
+    PushNotificationService.registerDeviceToken(api);
     notifyListeners();
   }
 

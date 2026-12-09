@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'core/services/push_notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/login_screen.dart';
 import 'features/consumer/consumer_shell.dart';
@@ -8,11 +9,14 @@ import 'features/splash/splash_screen.dart';
 import 'state/app_controller.dart';
 import 'widgets/empty_state_view.dart';
 
-void main() {
+final GlobalKey<ScaffoldMessengerState> _messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
     SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
   );
+  await PushNotificationService.initialize(messengerKey: _messengerKey);
   runApp(const DailyDairyApp());
 }
 
@@ -47,6 +51,7 @@ class _DailyDairyAppState extends State<DailyDairyApp> {
         return MaterialApp(
           title: 'Daily Dairy',
           debugShowCheckedModeBanner: false,
+          scaffoldMessengerKey: _messengerKey,
           theme: AppTheme.lightTheme(),
           home: AnimatedSwitcher(
             duration: const Duration(milliseconds: 450),

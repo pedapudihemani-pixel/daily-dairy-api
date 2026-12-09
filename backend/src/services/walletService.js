@@ -5,6 +5,7 @@ import { formatIstDateTime } from '../utils/ist.js';
 import { generateId, HttpError } from '../utils/http.js';
 import { evaluateRechargeOffer, recordOfferRedemption } from './offerService.js';
 import { getSettings } from './settingsService.js';
+import { notifyUser } from './pushService.js';
 
 /**
  * Idempotently mutate a user's wallet inside an existing or new transaction.
@@ -267,6 +268,14 @@ export function verifyAndCreditRazorpayPayment(db, {
     }
 
     const user = db.prepare('SELECT wallet_balance_paise FROM users WHERE id = ?').get(order.user_id);
+    notifyUser(db, {
+      userId: order.user_id,
+      title: 'Wallet Recharged!',
+      body: `₹${(order.amount_paise / 100).toFixed(0)}${order.bonus_paise > 0 ? ` + ₹${(order.bonus_paise / 100).toFixed(0)} offer bonus` : ''} credited. New balance: ₹${(user.wallet_balance_paise / 100).toFixed(0)}.`,
+      type: 'wallet_recharge',
+      data: { orderId: order.id },
+      nowMs,
+    });
     return {
       alreadyProcessed: false,
       orderId: order.id,

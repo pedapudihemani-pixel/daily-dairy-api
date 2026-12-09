@@ -57,6 +57,24 @@ export function registerAuthRoutes(router) {
     if (!fresh) throw new HttpError(404, 'USER_NOT_FOUND', 'User not found.');
     return { user: sanitizeUser(fresh), serverTimeMs: Date.now() };
   });
+
+  // Register/update device FCM token for push notifications
+  router.post('/api/auth/fcm-token', ({ db, user, body }) => {
+    if (!user) throw new HttpError(401, 'UNAUTHORIZED', 'Authentication required.');
+    const fcmToken = String(body.fcmToken || '').trim();
+    if (!fcmToken) throw new HttpError(400, 'TOKEN_REQUIRED', 'fcmToken is required.');
+    db.prepare('UPDATE users SET fcm_token = ? WHERE id = ?').run(fcmToken, user.sub);
+    return { ok: true };
+  });
+
+  // List recent notifications for logged-in user
+  router.get('/api/notifications', ({ db, user }) => {
+    if (!user) throw new HttpError(401, 'UNAUTHORIZED', 'Authentication required.');
+    const notifications = db.prepare(
+      'SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 30',
+    ).all(user.sub);
+    return { notifications };
+  });
 }
 
 export function sanitizeUser(u) {

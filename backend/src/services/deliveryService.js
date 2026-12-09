@@ -6,6 +6,7 @@ import { applyWalletMutation } from './walletService.js';
 import { evaluateDeliveryOffer, recordOfferRedemption } from './offerService.js';
 import { incrementStreakAndAwardMilestones, resetStreak } from './streakService.js';
 import { syncPendingDeliveriesForDate } from './demandService.js';
+import { notifyUser } from './pushService.js';
 
 export const ALLOWED_NOT_DELIVERED_REASONS = [
   'Customer unavailable',
@@ -255,6 +256,14 @@ export function markDeliveryStop(db, {
       `).run(notDeliveredReason.trim(), nowStr, nowStr, actionKey, delivery.id);
 
       const updated = db.prepare('SELECT * FROM deliveries WHERE id = ?').get(delivery.id);
+      notifyUser(db, {
+        userId: delivery.user_id,
+        title: 'Delivery Missed — ₹0 Charged',
+        body: `Reason: ${notDeliveredReason.trim()}. Your wallet was not charged. Update delivery instructions for tomorrow.`,
+        type: 'not_delivered',
+        data: { deliveryId: delivery.id },
+        nowMs,
+      });
       return {
         duplicate: false,
         delivery: updated,
@@ -362,6 +371,15 @@ export function markDeliveryStop(db, {
     );
 
     const updated = db.prepare('SELECT * FROM deliveries WHERE id = ?').get(delivery.id);
+    const itemsLabel = items.map((i) => `${i.quantity}x ${i.name}`).join(', ');
+    notifyUser(db, {
+      userId: delivery.user_id,
+      title: 'Fresh Milk Delivered!',
+      body: `Delivered ${itemsLabel} at ${proofTs}. ₹${(chargePaise / 100).toFixed(0)} deducted from wallet.`,
+      type: 'delivered',
+      data: { deliveryId: delivery.id },
+      nowMs,
+    });
     return {
       duplicate: false,
       delivery: updated,

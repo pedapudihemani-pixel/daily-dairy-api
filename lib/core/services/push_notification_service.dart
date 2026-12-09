@@ -1,0 +1,92 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import '../network/api_client.dart';
+import '../theme/app_colors.dart';
+
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {}
+}
+
+class PushNotificationService {
+  static bool _initialized = false;
+  static GlobalKey<ScaffoldMessengerState>? _messengerKey;
+
+  static Future<void> initialize({
+    required GlobalKey<ScaffoldMessengerState> messengerKey,
+  }) async {
+    _messengerKey = messengerKey;
+    if (_initialized) return;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+
+    try {
+      await Firebase.initializeApp();
+      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
+      final messaging = FirebaseMessaging.instance;
+      await messaging.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+
+      FirebaseMessaging.onMessage.listen((RemoteMessage msg) {
+        final title = msg.notification?.title ?? 'Daily Dairy';
+        final body = msg.notification?.body ?? '';
+        _messengerKey?.currentState?.showSnackBar(
+          SnackBar(
+            backgroundColor: AppColors.primary,
+            duration: const Duration(seconds: 5),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: AppColors.royalGold,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                  ),
+                ),
+                if (body.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    body,
+                    style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      });
+
+      _initialized = true;
+    } catch (e) {
+      debugPrint('[push] Firebase init skipped: $e');
+    }
+  }
+
+  static Future<void> registerDeviceToken(ApiClient api) async {
+    if (!_initialized || api.token == null) return;
+    try {
+      final messaging = FirebaseMessaging.instance;
+      final token = await messaging.getToken();
+      if (token != null && token.isNotEmpty) {
+        await api.post('/api/auth/fcm-token', {'fcmToken': token});
+      }
+      messaging.onTokenRefresh.listen((newToken) {
+        if (api.token != null && newToken.isNotEmpty) {
+          api.post('/api/auth/fcm-token', {'fcmToken': newToken}).catchError((_) => <String, dynamic>{});
+        }
+      });
+    } catch (e) {
+      debugPrint('[push] Token registration failed: $e');
+    }
+  }
+}

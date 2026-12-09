@@ -5,6 +5,7 @@ import { adminAdjustWallet, applyWalletMutation } from '../services/walletServic
 import { getAdminDemandSheet } from '../services/demandService.js';
 import { enforceMorningLockout } from '../services/deliveryService.js';
 import { listOffersWithStats } from '../services/offerService.js';
+import { notifyUser } from '../services/pushService.js';
 import { runInTransaction } from '../db/database.js';
 
 function requireAdmin(user) {
@@ -190,6 +191,14 @@ export function registerAdminRoutes(router) {
       adminId: user.sub,
       nowMs,
     });
+    const amtRupees = (Math.abs(Number(body.amountPaise)) / 100).toFixed(0);
+    notifyUser(db, {
+      userId: params.id,
+      title: Number(body.amountPaise) > 0 ? 'Wallet Credited' : 'Wallet Debited',
+      body: `₹${amtRupees} ${Number(body.amountPaise) > 0 ? 'added' : 'deducted'} — ${body.reason}`,
+      type: 'wallet_adjust',
+      nowMs,
+    });
     return { transaction: tx };
   });
 
@@ -357,6 +366,17 @@ export function registerAdminRoutes(router) {
           nowMs,
         });
       }
+
+      notifyUser(db, {
+        userId: cmp.user_id,
+        title: 'Complaint Resolved',
+        body: refundPaise > 0
+          ? `₹${(refundPaise / 100).toFixed(0)} refunded to your wallet. ${resolutionNote}`
+          : resolutionNote,
+        type: 'complaint_resolved',
+        data: { complaintId: cmp.id },
+        nowMs,
+      });
 
       return { complaint: db.prepare('SELECT * FROM complaints WHERE id = ?').get(cmp.id) };
     });
