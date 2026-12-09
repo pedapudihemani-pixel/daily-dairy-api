@@ -382,7 +382,7 @@
         </div>
         <div>
           <h1>DAILY DAIRY</h1>
-          <p>BENGALURU MORNING OPERATIONS</p>
+          <p>DAILY MORNING OPERATIONS</p>
         </div>
       </div>
 
@@ -773,7 +773,7 @@
             </div>
             <div>
               <strong>${dash.lockout.isLockedOut ? 'Morning Lockout Active • Past ' + dash.settings.lockoutTime + ' IST' : 'Live Morning Operations • ' + dash.today}</strong>
-              <div style="font-size:19px;font-weight:800;margin-bottom:4px">Bengaluru Delivery Command</div>
+              <div style="font-size:19px;font-weight:800;margin-bottom:4px">Morning Delivery Command</div>
               <span style="font-size:13px;color:rgba(255,255,255,0.78)">Order Cutoff: <b>${dash.settings.cutoffTime} IST</b> &nbsp;•&nbsp; Rider Lockout: <b>${dash.settings.lockoutTime} IST</b> &nbsp;•&nbsp; Active Routes: <b>${dash.routes.length}</b></span>
             </div>
           </div>
@@ -1123,7 +1123,7 @@
         bodyHtml: `
           <div><label>Full Name</label><input id="mrName" placeholder="e.g. Mahesh B" /></div>
           <div><label>10-Digit Mobile Number</label><input id="mrPhone" placeholder="9000000003" /></div>
-          <div><label>Hub / Zone</label><input id="mrHub" value="Whitefield Hub, Bengaluru" /></div>`,
+          <div><label>Hub / Zone</label><input id="mrHub" value="Central Distribution Hub" /></div>`,
         onConfirm: async () => {
           await api('/api/admin/riders', {
             method: 'POST',

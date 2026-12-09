@@ -299,7 +299,7 @@ class _RoyalSplashScreenState extends State<RoyalSplashScreen>
                           ),
                           const SizedBox(height: 14),
                           Text(
-                            'BENGALURU MORNING DELIVERY',
+                            'FRESH MORNING DELIVERY',
                             style: TextStyle(
                               fontFamily: AppTheme.fontFamily,
                               color: Colors.white.withValues(alpha: 0.45),
