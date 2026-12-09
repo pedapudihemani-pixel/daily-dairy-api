@@ -6,7 +6,7 @@ A full-stack **Flutter (Android / iOS / Web)** + **Node.js 24 & SQLite** applica
 
 ## Test Logins (Mock OTP: `123456`)
 
-Use **Razorpay Test Mode** cards (`4111 1111 1111 1111`) or Test UPI (`success@razorpay`) for wallet recharges.
+Use **Razorpay Test Mode** Indian domestic test card (`4012 0010 3714 1112`) or Test UPI (`success@razorpay`) for wallet recharges.
 
 | Role | Account state | Login (phone or email) | Password or OTP |
 | :--- | :--- | :--- | :--- |

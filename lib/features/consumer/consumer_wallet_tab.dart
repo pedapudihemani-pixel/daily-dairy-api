@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
+import '../../core/services/push_notification_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/models.dart';
@@ -67,12 +68,14 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
       if (!mounted) return;
       final credited = (verified['creditedPaise'] as num?)?.toInt() ?? 0;
       final bonus = (verified['bonusPaise'] as num?)?.toInt() ?? 0;
+      final msg =
+          'Credited ${AppFormatters.rupees(credited)}${bonus > 0 ? ' + ${AppFormatters.rupees(bonus)} offer bonus' : ''} to your Daily Dairy wallet.';
+      PushNotificationService.showLocalNotification(
+        title: 'Wallet Recharged!',
+        body: msg,
+      );
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Payment verified! Credited ${AppFormatters.rupees(credited)}${bonus > 0 ? ' + ${AppFormatters.rupees(bonus)} offer bonus' : ''}.',
-          ),
-        ),
+        SnackBar(content: Text('Payment verified! $msg')),
       );
       await _load();
       widget.onRecharged();
@@ -123,7 +126,7 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
         : null;
     String paymentMethod = 'UPI';
     final upiCtrl = TextEditingController(text: 'success@razorpay');
-    final cardNumberCtrl = TextEditingController(text: '4111 1111 1111 1111');
+    final cardNumberCtrl = TextEditingController(text: '4012 0010 3714 1112');
     final cardExpiryCtrl = TextEditingController(text: '12/29');
     final cardCvvCtrl = TextEditingController(text: '123');
     Map<String, dynamic>? preview;
@@ -409,12 +412,14 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                               final credited = (verified['creditedPaise'] as num?)?.toInt() ?? 0;
                               final bonus = (verified['bonusPaise'] as num?)?.toInt() ?? 0;
                               if (!mounted) return;
+                              final msg =
+                                  'Credited ${AppFormatters.rupees(credited)}${bonus > 0 ? ' + ${AppFormatters.rupees(bonus)} offer bonus' : ''} to your Daily Dairy wallet.';
+                              PushNotificationService.showLocalNotification(
+                                title: 'Wallet Recharged!',
+                                body: msg,
+                              );
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Test payment verified! Credited ${AppFormatters.rupees(credited)}${bonus > 0 ? ' + ${AppFormatters.rupees(bonus)} offer bonus' : ''}.',
-                                  ),
-                                ),
+                                SnackBar(content: Text('Test payment verified! $msg')),
                               );
                               await _load();
                               widget.onRecharged();
