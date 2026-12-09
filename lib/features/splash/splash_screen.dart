@@ -83,12 +83,9 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _green,
-      body: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _c.forward(from: 0), // tap to replay (remove in production)
-        child: Container(
-          width: double.infinity,
-          height: double.infinity,
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
           decoration: const BoxDecoration(
             gradient: RadialGradient(
               center: Alignment(0, -0.2),
@@ -231,7 +228,6 @@ class _SplashScreenState extends State<SplashScreen>
               ),
             ],
           ),
-        ),
       ),
     );
   }

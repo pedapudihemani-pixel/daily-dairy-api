@@ -102,18 +102,6 @@
       }
     }
 
-    @keyframes floatOrb {
-
-      0%,
-      100% {
-        transform: translateY(0px) scale(1);
-      }
-
-      50% {
-        transform: translateY(-10px) scale(1.03);
-      }
-    }
-
     @keyframes pulseDot {
 
       0%,
@@ -221,48 +209,6 @@
       flex-direction: column;
       justify-content: space-between;
       border-right: 1.5px solid rgba(201, 162, 77, 0.45);
-    }
-
-    .login-orb {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      animation: floatOrb 8s ease-in-out infinite;
-    }
-
-    .orb-1 {
-      width: 320px;
-      height: 320px;
-      top: -90px;
-      left: -90px;
-      background: rgba(201, 162, 77, 0.10);
-    }
-
-    .orb-2 {
-      width: 200px;
-      height: 200px;
-      top: 18%;
-      right: -55px;
-      border: 1.5px solid rgba(201, 162, 77, 0.28);
-      animation-delay: 1.5s;
-    }
-
-    .orb-3 {
-      width: 260px;
-      height: 260px;
-      bottom: -80px;
-      right: 12%;
-      background: rgba(255, 255, 255, 0.04);
-      animation-delay: 2.6s;
-    }
-
-    .orb-4 {
-      width: 96px;
-      height: 96px;
-      bottom: 22%;
-      left: 10%;
-      background: rgba(201, 162, 77, 0.13);
-      animation-delay: 0.9s;
     }
 
     .login-brand-row {
@@ -449,12 +395,6 @@
 
     .input-with-prefix {
       padding-left: 58px !important;
-    }
-
-    .otp-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
     }
 
     .login-divider {

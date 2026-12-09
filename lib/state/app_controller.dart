@@ -45,12 +45,6 @@ class AppController extends ChangeNotifier {
     }
   }
 
-  Future<void> updateServerUrl(String url) async {
-    await ApiConfig.saveBaseUrl(url);
-    api.setBaseUrl(url);
-    notifyListeners();
-  }
-
   Future<String> requestOtp(String phone) async {
     final res = await api.post('/api/auth/request-otp', {'phone': phone});
     return (res['message'] as String?) ?? 'OTP sent';

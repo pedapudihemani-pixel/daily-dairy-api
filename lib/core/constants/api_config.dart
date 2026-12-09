@@ -29,10 +29,4 @@ class ApiConfig {
     }
     return defaultBaseUrl;
   }
-
-  static Future<void> saveBaseUrl(String url) async {
-    final prefs = await SharedPreferences.getInstance();
-    final clean = url.trim().replaceAll(RegExp(r'/+$'), '');
-    await prefs.setString(_prefKey, clean);
-  }
 }
