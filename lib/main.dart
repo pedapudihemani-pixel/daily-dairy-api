@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/login_screen.dart';
 import 'features/consumer/consumer_shell.dart';
@@ -9,6 +10,9 @@ import 'widgets/empty_state_view.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(
+    SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+  );
   runApp(const DailyDairyApp());
 }
 
@@ -57,7 +61,7 @@ class _DailyDairyAppState extends State<DailyDairyApp> {
 
   Widget _buildHome() {
     if (!_splashDone || _app.initializing) {
-      return RoyalSplashScreen(
+      return SplashScreen(
         key: const ValueKey('splash'),
         onFinished: () {
           if (mounted) setState(() => _splashDone = true);
@@ -78,7 +82,7 @@ class _DailyDairyAppState extends State<DailyDairyApp> {
           body: EmptyStateView(
             icon: Icons.admin_panel_settings_outlined,
             title: 'Admin Operations Web Console',
-            message: 'Please sign in at the dedicated Web Admin Panel (/admin) for full operations control.',
+            message: 'Please sign in at the dedicated Web Admin Panel (/admin).',
             actionLabel: 'Sign Out',
             onAction: _app.logout,
           ),

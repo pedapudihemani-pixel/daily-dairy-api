@@ -1,321 +1,229 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import '../../core/theme/app_theme.dart';
 
-class RoyalSplashScreen extends StatefulWidget {
-  final VoidCallback onFinished;
 
-  const RoyalSplashScreen({super.key, required this.onFinished});
+
+
+const Color _gold = Color(0xFFC9A24A);
+const Color _goldLight = Color(0xFFE8C46A);
+const Color _green = Color(0xFF0B3D2C);
+const Color _cream = Color(0xFFF4EFE2);
+
+class SplashScreen extends StatefulWidget {
+  final VoidCallback? onFinished;
+
+  const SplashScreen({super.key, this.onFinished});
 
   @override
-  State<RoyalSplashScreen> createState() => _RoyalSplashScreenState();
+  State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _RoyalSplashScreenState extends State<RoyalSplashScreen>
+class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
-  late final AnimationController _introCtrl;
-  late final AnimationController _ambientCtrl;
+  static const double _total = 5.8; // seconds
 
-  late final Animation<double> _crestScale;
-  late final Animation<double> _crestOpacity;
-  late final Animation<double> _titleOpacity;
-  late final Animation<Offset> _titleSlide;
-  late final Animation<double> _dividerWidth;
-  late final Animation<double> _taglineOpacity;
-  late final Animation<double> _progressValue;
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 5800),
+  );
+  late final AnimationController _loop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3200),
+  )..repeat();
+
+  Animation<double> _iv(double a, double b, [Curve curve = Curves.easeOut]) {
+    return CurvedAnimation(
+      parent: _c,
+      curve: Interval(a / _total, b / _total, curve: curve),
+    );
+  }
+
+  late final Animation<double> _logoIn = _iv(0.2, 1.0);
+  late final Animation<double> _draw = _iv(0.3, 1.7);
+  late final Animation<double> _fill = _iv(1.2, 2.7, Curves.easeInOut);
+  late final Animation<double> _cap = _iv(1.5, 2.0);
+  late final Animation<double> _title = _iv(2.3, 3.1);
+  late final Animation<double> _rule = _iv(2.7, 3.5);
+  late final Animation<double> _tag = _iv(3.0, 3.8);
+  late final Animation<double> _barIn = _iv(3.2, 3.6);
+  late final Animation<double> _bar = _iv(3.3, 5.7, Curves.easeInOut);
+  late final Animation<double> _foot = _iv(3.4, 3.9);
+  late final Animation<double> _bub = _iv(1.8, 2.4);
 
   @override
   void initState() {
     super.initState();
-
-    _introCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2200),
-    );
-    _ambientCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 6),
-    )..repeat();
-
-    _crestScale = Tween<double>(begin: 0.55, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _introCtrl,
-        curve: const Interval(0.0, 0.42, curve: Curves.easeOutBack),
-      ),
-    );
-    _crestOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _introCtrl,
-        curve: const Interval(0.0, 0.30, curve: Curves.easeOut),
-      ),
-    );
-    _titleOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _introCtrl,
-        curve: const Interval(0.28, 0.58, curve: Curves.easeOut),
-      ),
-    );
-    _titleSlide = Tween<Offset>(
-      begin: const Offset(0, 0.32),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _introCtrl,
-        curve: const Interval(0.28, 0.62, curve: Curves.easeOutCubic),
-      ),
-    );
-    _dividerWidth = Tween<double>(begin: 0.0, end: 112.0).animate(
-      CurvedAnimation(
-        parent: _introCtrl,
-        curve: const Interval(0.46, 0.74, curve: Curves.easeOutCubic),
-      ),
-    );
-    _taglineOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _introCtrl,
-        curve: const Interval(0.56, 0.85, curve: Curves.easeOut),
-      ),
-    );
-    _progressValue = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _introCtrl,
-        curve: const Interval(0.18, 0.96, curve: Curves.easeInOutCubic),
-      ),
-    );
-
-    _introCtrl.forward().then((_) async {
-      await Future.delayed(const Duration(milliseconds: 350));
-      if (mounted) widget.onFinished();
+    _c.forward().whenComplete(() {
+      if (mounted) widget.onFinished?.call();
     });
   }
 
   @override
   void dispose() {
-    _introCtrl.dispose();
-    _ambientCtrl.dispose();
+    _c.dispose();
+    _loop.dispose();
     super.dispose();
+  }
+
+  Widget _reveal(Animation<double> a, Widget child, {double dy = 10}) {
+    return AnimatedBuilder(
+      animation: a,
+      builder: (_, _) => Opacity(
+        opacity: a.value.clamp(0.0, 1.0),
+        child: Transform.translate(
+          offset: Offset(0, dy * (1 - a.value)),
+          child: child,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0, -0.18),
-            radius: 1.2,
-            colors: [
-              Color(0xFF175943),
-              AppColors.primary,
-              AppColors.primaryDark,
-            ],
+      backgroundColor: _green,
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _c.forward(from: 0), // tap to replay (remove in production)
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment(0, -0.2),
+              radius: 1.0,
+              colors: [Color(0xFF136149), Color(0xFF062A1F)],
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: AnimatedBuilder(
-            animation: Listenable.merge([_introCtrl, _ambientCtrl]),
-            builder: (context, _) {
-              final angle = _ambientCtrl.value * 2 * math.pi;
-              final shimmerPos = (_ambientCtrl.value * 2.4) % 2.4 - 0.7;
-
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 28),
+          child: Stack(
+            children: [
+              // floating gold sparkles
+              Positioned.fill(
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([_c, _loop]),
+                  builder: (_, _) => CustomPaint(
+                    painter: _SparklePainter(_loop.value, _bub.value),
+                  ),
+                ),
+              ),
+              SafeArea(
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Spacer(flex: 3),
-
-                    // Cinematic Royal Crest with Dual Counter-Rotating Ornamental Gold Arcs
-                    Opacity(
-                      opacity: _crestOpacity.value,
-                      child: Transform.scale(
-                        scale: _crestScale.value,
-                        child: SizedBox(
-                          width: 156,
-                          height: 156,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              CustomPaint(
-                                size: const Size(156, 156),
-                                painter: _RoyalOrnamentalRingsPainter(
-                                  rotation: angle,
-                                  goldColor: AppColors.royalGold,
-                                ),
+                    const Spacer(flex: 5),
+                    // bottle logo
+                    AnimatedBuilder(
+                      animation: Listenable.merge([_c, _loop]),
+                      builder: (_, _) => Opacity(
+                        opacity: _logoIn.value.clamp(0.0, 1.0),
+                        child: Transform.translate(
+                          offset: Offset(0, 14 * (1 - _logoIn.value)),
+                          child: SizedBox(
+                            width: 90,
+                            height: 126,
+                            child: CustomPaint(
+                              painter: _BottlePainter(
+                                draw: _draw.value,
+                                fill: _fill.value,
+                                cap: _cap.value,
+                                phase: (_loop.value * 2) % 1.0,
                               ),
-                              // Royal Medallion with Shimmer Sweep
-                              Container(
-                                width: 102,
-                                height: 102,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: const LinearGradient(
-                                    colors: [Color(0xFF15533E), Color(0xFF09251C)],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                  border: Border.all(
-                                    color: AppColors.royalGold,
-                                    width: 2.2,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppColors.royalGold.withValues(alpha: 0.28),
-                                      blurRadius: 32,
-                                      spreadRadius: 2,
-                                    ),
-                                  ],
-                                ),
-                                child: ShaderMask(
-                                  shaderCallback: (bounds) => LinearGradient(
-                                    begin: Alignment(-1.0 + shimmerPos, -1.0),
-                                    end: Alignment(0.2 + shimmerPos, 1.0),
-                                    colors: const [
-                                      AppColors.royalGold,
-                                      Color(0xFFFFF4D2),
-                                      AppColors.royalGold,
-                                    ],
-                                    stops: const [0.25, 0.5, 0.75],
-                                  ).createShader(bounds),
-                                  child: const Icon(
-                                    Icons.water_drop_rounded,
-                                    color: Colors.white,
-                                    size: 46,
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 28),
-
-                    // Plus Jakarta Sans Royal Wordmark
-                    Opacity(
-                      opacity: _titleOpacity.value,
-                      child: SlideTransition(
-                        position: _titleSlide,
-                        child: const Text(
-                          'DAILY DAIRY',
-                          style: TextStyle(
-                            fontFamily: AppTheme.fontFamily,
-                            color: Colors.white,
-                            fontSize: 31,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 5.0,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Expanding Burnished Gold Divider with Center Diamond
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: _dividerWidth.value / 2,
-                          height: 1.5,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.royalGold.withValues(alpha: 0.0),
-                                AppColors.royalGold,
-                              ],
-                            ),
-                          ),
-                        ),
-                        if (_dividerWidth.value > 12)
-                          Container(
-                            width: 6,
-                            height: 6,
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            transform: Matrix4.rotationZ(math.pi / 4),
-                            transformAlignment: Alignment.center,
-                            decoration: const BoxDecoration(
-                              color: AppColors.royalGold,
-                            ),
-                          ),
-                        Container(
-                          width: _dividerWidth.value / 2,
-                          height: 1.5,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.royalGold,
-                                AppColors.royalGold.withValues(alpha: 0.0),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Tagline
-                    Opacity(
-                      opacity: _taglineOpacity.value,
-                      child: const Text(
-                        'PURE FARM MILK  •  DELIVERED BY 7 AM',
-                        textAlign: TextAlign.center,
+                    const SizedBox(height: 34),
+                    // title
+                    _reveal(
+                      _title,
+                      const Text(
+                        'DAILY DAIRY',
                         style: TextStyle(
-                          fontFamily: AppTheme.fontFamily,
-                          color: AppColors.royalGold,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 2.3,
+                          color: Colors.white,
+                          fontSize: 20,
+                          letterSpacing: 4.5,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
-                    const Spacer(flex: 3),
-
-                    // Sleek Animated Gold Progress Bar
-                    Opacity(
-                      opacity: _crestOpacity.value,
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 168,
-                            height: 3.5,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            alignment: Alignment.centerLeft,
-                            child: FractionallySizedBox(
-                              widthFactor: _progressValue.value.clamp(0.05, 1.0),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [AppColors.royalGold, Color(0xFFFFE7A8)],
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
+                    const SizedBox(height: 12),
+                    // gold line with diamond
+                    AnimatedBuilder(
+                      animation: _rule,
+                      builder: (_, _) {
+                        final v = _rule.value;
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(width: 55 * v, height: 1, color: _gold),
+                            const SizedBox(width: 6),
+                            Opacity(
+                              opacity: v.clamp(0.0, 1.0),
+                              child: Transform.rotate(
+                                angle: math.pi / 4,
+                                child: Container(
+                                  width: 5,
+                                  height: 5,
+                                  color: _gold,
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            'FRESH MORNING DELIVERY',
-                            style: TextStyle(
-                              fontFamily: AppTheme.fontFamily,
-                              color: Colors.white.withValues(alpha: 0.45),
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 2.0,
-                            ),
-                          ),
-                        ],
+                            const SizedBox(width: 6),
+                            Container(width: 55 * v, height: 1, color: _gold),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    // tagline
+                    _reveal(
+                      _tag,
+                      const Text(
+                        'PURE FARM MILK  •  DELIVERED BY 7 AM',
+                        style: TextStyle(
+                          color: _gold,
+                          fontSize: 9,
+                          letterSpacing: 1.6,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 28),
+                    const Spacer(flex: 6),
+                    // loader
+                    AnimatedBuilder(
+                      animation: Listenable.merge([_barIn, _bar]),
+                      builder: (_, _) => Opacity(
+                        opacity: _barIn.value.clamp(0.0, 1.0),
+                        child: Container(
+                          width: 120,
+                          height: 2,
+                          color: Colors.white24,
+                          alignment: Alignment.centerLeft,
+                          child: FractionallySizedBox(
+                            widthFactor: _bar.value.clamp(0.0, 1.0),
+                            child: Container(color: const Color(0xFFE8D08A)),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    _reveal(
+                      _foot,
+                      const Text(
+                        'FRESH  ·  PURE  ·  DAILY',
+                        style: TextStyle(
+                          color: Colors.white54,
+                          fontSize: 8,
+                          letterSpacing: 1.8,
+                        ),
+                      ),
+                      dy: 0,
+                    ),
+                    const SizedBox(height: 32),
                   ],
                 ),
-              );
-            },
+              ),
+            ],
           ),
         ),
       ),
@@ -323,57 +231,124 @@ class _RoyalSplashScreenState extends State<RoyalSplashScreen>
   }
 }
 
-class _RoyalOrnamentalRingsPainter extends CustomPainter {
-  final double rotation;
-  final Color goldColor;
+class _BottlePainter extends CustomPainter {
+  final double draw;
+  final double fill;
+  final double cap;
+  final double phase;
 
-  const _RoyalOrnamentalRingsPainter({
-    required this.rotation,
-    required this.goldColor,
+  _BottlePainter({
+    required this.draw,
+    required this.fill,
+    required this.cap,
+    required this.phase,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
+    canvas.save();
+    canvas.scale(size.width / 80, size.height / 112);
 
-    // Outer rotating delicate segmented gold ring
-    final outerPaint = Paint()
-      ..color = goldColor.withValues(alpha: 0.42)
+    final body = Path()
+      ..moveTo(32, 14)
+      ..lineTo(32, 30)
+      ..cubicTo(32, 38, 18, 40, 18, 52)
+      ..lineTo(18, 98)
+      ..quadraticBezierTo(18, 104, 24, 104)
+      ..lineTo(56, 104)
+      ..quadraticBezierTo(62, 104, 62, 98)
+      ..lineTo(62, 52)
+      ..cubicTo(62, 40, 48, 38, 48, 30)
+      ..lineTo(48, 14)
+      ..close();
+
+    // milk with moving wave
+    canvas.save();
+    canvas.clipPath(body);
+    final y = 114 - 58 * fill;
+    final wave = Path()..moveTo(0, y);
+    for (double x = 0; x <= 80; x += 2) {
+      wave.lineTo(x, y + math.sin((x / 40 + phase) * 2 * math.pi) * 2.5);
+    }
+    wave
+      ..lineTo(80, 112)
+      ..lineTo(0, 112)
+      ..close();
+    canvas.drawPath(wave, Paint()..color = _cream);
+    canvas.restore();
+
+    // milk drop in the middle
+    final drop = Path()
+      ..moveTo(40, 66)
+      ..cubicTo(40, 66, 33, 75, 33, 80)
+      ..arcToPoint(const Offset(47, 80),
+          radius: const Radius.circular(7), clockwise: false)
+      ..cubicTo(47, 75, 40, 66, 40, 66)
+      ..close();
+    canvas.drawPath(
+      drop,
+      Paint()..color = const Color.fromRGBO(11, 61, 44, 0.85),
+    );
+
+    // gold outline drawing itself
+    final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
+      ..strokeWidth = 2.5
+      ..color = _gold
+      ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
-
-    final outerRect = Rect.fromCircle(center: center, radius: size.width * 0.47);
-    for (int i = 0; i < 4; i++) {
-      canvas.drawArc(
-        outerRect,
-        rotation + (i * math.pi / 2),
-        math.pi / 3.2,
-        false,
-        outerPaint,
-      );
+    for (final m in body.computeMetrics()) {
+      canvas.drawPath(m.extractPath(0, m.length * draw), stroke);
     }
 
-    // Inner counter-rotating subtle gold ring
-    final innerPaint = Paint()
-      ..color = goldColor.withValues(alpha: 0.24)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..strokeCap = StrokeCap.round;
+    // cap
+    canvas.save();
+    canvas.translate(0, -10 * (1 - cap));
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(29, 5, 22, 9),
+        const Radius.circular(2),
+      ),
+      Paint()..color = _goldLight.withAlpha((cap.clamp(0.0, 1.0) * 255).round()),
+    );
+    canvas.restore();
 
-    final innerRect = Rect.fromCircle(center: center, radius: size.width * 0.39);
-    for (int i = 0; i < 3; i++) {
-      canvas.drawArc(
-        innerRect,
-        -rotation * 1.3 + (i * 2 * math.pi / 3),
-        math.pi / 2.6,
-        false,
-        innerPaint,
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _BottlePainter old) => true;
+}
+
+class _SparklePainter extends CustomPainter {
+  final double t;
+  final double fade;
+
+  _SparklePainter(this.t, this.fade);
+
+  static const List<List<double>> _p = [
+    [0.30, 0.46, 0.00],
+    [0.68, 0.42, 0.25],
+    [0.22, 0.34, 0.50],
+    [0.76, 0.30, 0.75],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final p in _p) {
+      final k = (t + p[2]) % 1.0;
+      final o = (k < 0.2 ? k / 0.2 * 0.7 : 0.7 * (1 - (k - 0.2) / 0.8)) * fade;
+      canvas.save();
+      canvas.translate(size.width * p[0], size.height * p[1] - 60 * k);
+      canvas.rotate(math.pi / 4);
+      canvas.drawRect(
+        Rect.fromCenter(center: Offset.zero, width: 4, height: 4),
+        Paint()..color = Color.fromRGBO(201, 162, 74, o.clamp(0.0, 1.0)),
       );
+      canvas.restore();
     }
   }
 
   @override
-  bool shouldRepaint(covariant _RoyalOrnamentalRingsPainter oldDelegate) =>
-      oldDelegate.rotation != rotation;
+  bool shouldRepaint(covariant _SparklePainter old) => true;
 }

@@ -1,40 +1,20 @@
 import 'package:flutter/material.dart';
+import 'app_colors.dart';
+import 'app_fonts.dart';
 
-class AppColors {
-  // Royal Heritage Dairy Palette — Deep Emerald, Burnished Gold & Warm Ivory
-  static const Color primary = Color(0xFF0F3D2E);
-  static const Color primaryLight = Color(0xFFE7F1EC);
-  static const Color primaryDark = Color(0xFF08241B);
-  static const Color royalGold = Color(0xFFC9A24D);
-  static const Color royalGoldLight = Color(0xFFF7F0DF);
-  static const Color secondary = Color(0xFFC9A24D);
-  static const Color secondaryLight = Color(0xFFF7F0DF);
-
-  static const Color surfaceBg = Color(0xFFFBF9F5);
-  static const Color cardBg = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFE2DAC9);
-  static const Color borderStrong = Color(0xFFD0C4AC);
-  static const Color textPrimary = Color(0xFF15221C);
-  static const Color textSecondary = Color(0xFF5D6A63);
-
-  static const Color success = Color(0xFF157A4F);
-  static const Color successBg = Color(0xFFE6F4ED);
-  static const Color warning = Color(0xFFB4690E);
-  static const Color warningBg = Color(0xFFFEF3C7);
-  static const Color danger = Color(0xFFC82829);
-  static const Color dangerBg = Color(0xFFFEE2E2);
-  static const Color info = Color(0xFF1D4ED8);
-  static const Color infoBg = Color(0xFFDBEAFE);
-}
+export 'app_colors.dart';
+export 'app_fonts.dart';
 
 class AppTheme {
-  static const String fontFamily = 'PlusJakartaSans';
+  AppTheme._();
+
+  static const String fontFamily = AppFonts.family;
   static const double radius = 8.0;
 
   static ThemeData lightTheme() {
     final base = ThemeData(
       useMaterial3: true,
-      fontFamily: fontFamily,
+      fontFamily: AppFonts.family,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         primary: AppColors.primary,
@@ -46,7 +26,7 @@ class AppTheme {
     );
 
     final textTheme = base.textTheme.apply(
-      fontFamily: fontFamily,
+      fontFamily: AppFonts.family,
       bodyColor: AppColors.textPrimary,
       displayColor: AppColors.textPrimary,
     );
@@ -63,13 +43,7 @@ class AppTheme {
         shape: Border(
           bottom: BorderSide(color: AppColors.border, width: 1.1),
         ),
-        titleTextStyle: TextStyle(
-          fontFamily: fontFamily,
-          color: AppColors.textPrimary,
-          fontSize: 18.5,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
-        ),
+        titleTextStyle: AppFonts.appBarTitle,
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.border,
@@ -89,12 +63,7 @@ class AppTheme {
         selectedColor: AppColors.royalGoldLight,
         side: const BorderSide(color: AppColors.border, width: 1.1),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
-        labelStyle: const TextStyle(
-          fontFamily: fontFamily,
-          fontSize: 12.5,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
-        ),
+        labelStyle: AppFonts.chip,
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
@@ -102,22 +71,14 @@ class AppTheme {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
           selectedBackgroundColor: AppColors.primary,
           selectedForegroundColor: Colors.white,
-          textStyle: const TextStyle(
-            fontFamily: fontFamily,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: AppFonts.chip,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surfaceBg,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-        labelStyle: const TextStyle(
-          fontFamily: fontFamily,
-          color: AppColors.textSecondary,
-          fontWeight: FontWeight.w500,
-        ),
+        labelStyle: AppFonts.inputLabel,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
           borderSide: const BorderSide(color: AppColors.borderStrong, width: 1.2),
@@ -144,12 +105,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(radius),
             side: BorderSide(color: AppColors.royalGold.withValues(alpha: 0.35), width: 1),
           ),
-          textStyle: const TextStyle(
-            fontFamily: fontFamily,
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.2,
-          ),
+          textStyle: AppFonts.button,
           elevation: 0,
         ),
       ),
@@ -159,11 +115,7 @@ class AppTheme {
           minimumSize: const Size(0, 48),
           side: const BorderSide(color: AppColors.primary, width: 1.3),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
-          textStyle: const TextStyle(
-            fontFamily: fontFamily,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: AppFonts.outlinedButton,
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -179,7 +131,7 @@ class AppTheme {
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           return TextStyle(
-            fontFamily: fontFamily,
+            fontFamily: AppFonts.family,
             fontSize: 12,
             fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
             color: states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textSecondary,
