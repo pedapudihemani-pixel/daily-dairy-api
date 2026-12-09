@@ -21,15 +21,15 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
-  static const double _total = 4.0; // seconds
+  static const double _total = 3.0; // seconds
 
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 4000),
+    duration: const Duration(milliseconds: 3000),
   );
   late final AnimationController _loop = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2800),
+    duration: const Duration(milliseconds: 2400),
   )..repeat();
 
   Animation<double> _iv(double a, double b, [Curve curve = Curves.easeOut]) {
@@ -39,17 +39,17 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 
-  late final Animation<double> _logoIn = _iv(0.1, 0.7);
-  late final Animation<double> _draw = _iv(0.2, 1.2);
-  late final Animation<double> _fill = _iv(0.8, 1.9, Curves.easeInOut);
-  late final Animation<double> _cap = _iv(1.0, 1.4);
-  late final Animation<double> _title = _iv(1.5, 2.2);
-  late final Animation<double> _rule = _iv(1.8, 2.4);
-  late final Animation<double> _tag = _iv(2.0, 2.6);
-  late final Animation<double> _barIn = _iv(2.1, 2.5);
-  late final Animation<double> _bar = _iv(2.2, 3.9, Curves.easeInOut);
-  late final Animation<double> _foot = _iv(2.3, 2.8);
-  late final Animation<double> _bub = _iv(1.2, 1.7);
+  late final Animation<double> _logoIn = _iv(0.05, 0.55);
+  late final Animation<double> _draw = _iv(0.15, 0.90);
+  late final Animation<double> _fill = _iv(0.60, 1.45, Curves.easeInOut);
+  late final Animation<double> _cap = _iv(0.75, 1.05);
+  late final Animation<double> _title = _iv(1.10, 1.65);
+  late final Animation<double> _rule = _iv(1.35, 1.80);
+  late final Animation<double> _tag = _iv(1.50, 2.00);
+  late final Animation<double> _barIn = _iv(1.55, 1.85);
+  late final Animation<double> _bar = _iv(1.65, 2.95, Curves.easeInOut);
+  late final Animation<double> _foot = _iv(1.75, 2.15);
+  late final Animation<double> _bub = _iv(0.90, 1.30);
 
   @override
   void initState() {
