@@ -1,29 +1,29 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Royal Heritage Dairy Palette — Deep Emerald, Burnished Gold & Warm Ivory
-  static const Color primary = Color(0xFF0F3D2E);
-  static const Color primaryLight = Color(0xFFE7F1EC);
-  static const Color primaryDark = Color(0xFF08241B);
-  static const Color royalGold = Color(0xFFC9A24D);
-  static const Color royalGoldLight = Color(0xFFF7F0DF);
-  static const Color secondary = Color(0xFFC9A24D);
-  static const Color secondaryLight = Color(0xFFF7F0DF);
+  // Clean Modern Dairy Palette — Crisp White, Soft Gray Canvas & Fresh Farm Green
+  static const Color primary = Color(0xFF15803D);
+  static const Color primaryLight = Color(0xFFECFDF3);
+  static const Color primaryDark = Color(0xFF14532D);
+  static const Color royalGold = Color(0xFFD97706);
+  static const Color royalGoldLight = Color(0xFFFEF3C7);
+  static const Color secondary = Color(0xFFD97706);
+  static const Color secondaryLight = Color(0xFFFEF3C7);
 
-  static const Color surfaceBg = Color(0xFFFBF9F5);
+  static const Color surfaceBg = Color(0xFFF5F7F6);
   static const Color cardBg = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFE2DAC9);
-  static const Color borderStrong = Color(0xFFD0C4AC);
-  static const Color textPrimary = Color(0xFF15221C);
-  static const Color textSecondary = Color(0xFF5D6A63);
+  static const Color border = Color(0xFFE5E9E7);
+  static const Color borderStrong = Color(0xFFD1D9D5);
+  static const Color textPrimary = Color(0xFF111827);
+  static const Color textSecondary = Color(0xFF6B7280);
 
-  static const Color success = Color(0xFF157A4F);
-  static const Color successBg = Color(0xFFE6F4ED);
-  static const Color warning = Color(0xFFB4690E);
+  static const Color success = Color(0xFF15803D);
+  static const Color successBg = Color(0xFFECFDF3);
+  static const Color warning = Color(0xFFD97706);
   static const Color warningBg = Color(0xFFFEF3C7);
-  static const Color danger = Color(0xFFC82829);
+  static const Color danger = Color(0xFFDC2626);
   static const Color dangerBg = Color(0xFFFEE2E2);
-  static const Color info = Color(0xFF1D4ED8);
+  static const Color info = Color(0xFF2563EB);
   static const Color infoBg = Color(0xFFDBEAFE);
 }
 
@@ -38,7 +38,7 @@ class AppTheme {
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         primary: AppColors.primary,
-        secondary: AppColors.royalGold,
+        secondary: AppColors.secondary,
         surface: AppColors.cardBg,
         error: AppColors.danger,
       ),
@@ -61,33 +61,33 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         shape: Border(
-          bottom: BorderSide(color: AppColors.border, width: 1.1),
+          bottom: BorderSide(color: AppColors.border, width: 1),
         ),
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
           color: AppColors.textPrimary,
-          fontSize: 18.5,
+          fontSize: 18,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.2,
         ),
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.border,
-        thickness: 1.1,
+        thickness: 1,
       ),
       cardTheme: CardThemeData(
         color: AppColors.cardBg,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
-          side: const BorderSide(color: AppColors.border, width: 1.2),
+          side: const BorderSide(color: AppColors.border, width: 1),
         ),
         margin: EdgeInsets.zero,
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.cardBg,
-        selectedColor: AppColors.royalGoldLight,
-        side: const BorderSide(color: AppColors.border, width: 1.1),
+        selectedColor: AppColors.primaryLight,
+        side: const BorderSide(color: AppColors.border, width: 1),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
         labelStyle: const TextStyle(
           fontFamily: fontFamily,
@@ -98,7 +98,7 @@ class AppTheme {
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
-          side: const BorderSide(color: AppColors.borderStrong, width: 1.1),
+          side: const BorderSide(color: AppColors.borderStrong, width: 1),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
           selectedBackgroundColor: AppColors.primary,
           selectedForegroundColor: Colors.white,
@@ -112,7 +112,7 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surfaceBg,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         labelStyle: const TextStyle(
           fontFamily: fontFamily,
           color: AppColors.textSecondary,
@@ -120,35 +120,33 @@ class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
-          borderSide: const BorderSide(color: AppColors.borderStrong, width: 1.2),
+          borderSide: const BorderSide(color: AppColors.borderStrong, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
-          borderSide: const BorderSide(color: AppColors.borderStrong, width: 1.2),
+          borderSide: const BorderSide(color: AppColors.borderStrong, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
-          borderSide: const BorderSide(color: AppColors.danger, width: 1.4),
+          borderSide: const BorderSide(color: AppColors.danger, width: 1.2),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          minimumSize: const Size(0, 50),
+          minimumSize: const Size(0, 48),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius),
-            side: BorderSide(color: AppColors.royalGold.withValues(alpha: 0.35), width: 1),
           ),
           textStyle: const TextStyle(
             fontFamily: fontFamily,
-            fontSize: 15,
+            fontSize: 14.5,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.2,
           ),
           elevation: 0,
         ),
@@ -156,8 +154,8 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary,
-          minimumSize: const Size(0, 48),
-          side: const BorderSide(color: AppColors.primary, width: 1.3),
+          minimumSize: const Size(0, 46),
+          side: const BorderSide(color: AppColors.primary, width: 1.2),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
           textStyle: const TextStyle(
             fontFamily: fontFamily,
@@ -168,7 +166,7 @@ class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.cardBg,
-        indicatorColor: AppColors.royalGoldLight,
+        indicatorColor: AppColors.primaryLight,
         indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
         surfaceTintColor: Colors.transparent,
         iconTheme: WidgetStateProperty.resolveWith((states) {
@@ -190,7 +188,7 @@ class AppTheme {
         backgroundColor: AppColors.cardBg,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
-          side: const BorderSide(color: AppColors.border, width: 1.2),
+          side: const BorderSide(color: AppColors.border, width: 1),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(

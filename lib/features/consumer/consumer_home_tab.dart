@@ -254,60 +254,45 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Royal Morning Cutoff Hero Card
+          // Clean Morning Cutoff Banner
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF15533E), AppColors.primary, AppColors.primaryDark],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(8),
+              color: cutoff.afterCutoff ? AppColors.warningBg : AppColors.primaryLight,
+              borderRadius: BorderRadius.circular(AppTheme.radius),
               border: Border.all(
-                color: AppColors.royalGold.withValues(alpha: 0.55),
-                width: 1.2,
+                color: (cutoff.afterCutoff ? AppColors.warning : AppColors.primary).withValues(alpha: 0.25),
               ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(9),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.royalGold.withValues(alpha: 0.45)),
-                  ),
-                  child: Icon(
-                    cutoff.afterCutoff ? Icons.lock_clock_outlined : Icons.schedule_rounded,
-                    color: AppColors.royalGold,
-                    size: 20,
-                  ),
+                Icon(
+                  cutoff.afterCutoff ? Icons.lock_clock_outlined : Icons.schedule_rounded,
+                  color: cutoff.afterCutoff ? AppColors.warning : AppColors.primary,
+                  size: 20,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         cutoff.afterCutoff
-                            ? 'PAST ${cutoff.cutoffTime} IST CUTOFF'
-                            : 'NIGHTLY CUTOFF • ${cutoff.cutoffTime} IST',
-                        style: const TextStyle(
-                          color: AppColors.royalGold,
-                          fontSize: 11,
+                            ? 'Past ${cutoff.cutoffTime} IST Cutoff'
+                            : 'Order Cutoff • ${cutoff.cutoffTime} IST',
+                        style: TextStyle(
+                          color: cutoff.afterCutoff ? AppColors.warning : AppColors.primaryDark,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 1.2,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
                         cutoff.message,
                         style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                          color: AppColors.textPrimary,
+                          fontSize: 12.5,
                           height: 1.35,
                         ),
                       ),

@@ -391,10 +391,9 @@ class _RiderShellState extends State<RiderShell> {
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
                 color: AppColors.primary,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.royalGold, width: 1.2),
+                borderRadius: BorderRadius.circular(AppTheme.radius),
               ),
-              child: const Icon(Icons.water_drop_rounded, color: AppColors.royalGold, size: 16),
+              child: const Icon(Icons.water_drop_rounded, color: Colors.white, size: 16),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -485,20 +484,16 @@ class _RiderShellState extends State<RiderShell> {
                     const SizedBox(height: 12),
                   ],
 
-                  // Royal Emerald Shift Progress Hero Card
+                  // Clean Fresh Green Shift Progress Card
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF15533E), AppColors.primary, AppColors.primaryDark],
+                        colors: [AppColors.primary, AppColors.primaryDark],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: AppColors.royalGold.withValues(alpha: 0.55),
-                        width: 1.2,
-                      ),
+                      borderRadius: BorderRadius.circular(AppTheme.radius),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -509,10 +504,10 @@ class _RiderShellState extends State<RiderShell> {
                             Text(
                               _showTomorrow ? 'TOMORROW ROUTE PREVIEW' : 'MORNING SHIFT PROGRESS',
                               style: const TextStyle(
-                                color: AppColors.royalGold,
+                                color: Colors.white70,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                letterSpacing: 1.2,
+                                letterSpacing: 1.1,
                               ),
                             ),
                             Text(
@@ -527,12 +522,12 @@ class _RiderShellState extends State<RiderShell> {
                         ),
                         const SizedBox(height: 10),
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppTheme.radius),
                           child: LinearProgressIndicator(
                             value: progress,
-                            minHeight: 8,
-                            backgroundColor: Colors.white.withValues(alpha: 0.16),
-                            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.royalGold),
+                            minHeight: 7,
+                            backgroundColor: Colors.white.withValues(alpha: 0.2),
+                            valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                           ),
                         ),
                         const SizedBox(height: 8),
