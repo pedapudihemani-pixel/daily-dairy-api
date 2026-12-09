@@ -18,6 +18,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _otpCtrl = TextEditingController(text: '123456');
   bool _otpSent = false;
   bool _loading = false;
+  bool _obscureOtp = true;
   String? _statusMsg;
   String? _errorMsg;
 
@@ -225,9 +226,21 @@ class _LoginScreenState extends State<LoginScreen> {
                             TextField(
                               controller: _otpCtrl,
                               keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(
+                              obscureText: _obscureOtp,
+                              decoration: InputDecoration(
                                 labelText: 'One-Time Password',
-                                prefixIcon: Icon(Icons.lock_outline_rounded, size: 20),
+                                prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+                                suffixIcon: IconButton(
+                                  tooltip: _obscureOtp ? 'Show OTP' : 'Hide OTP',
+                                  icon: Icon(
+                                    _obscureOtp
+                                        ? Icons.visibility_off_outlined
+                                        : Icons.visibility_outlined,
+                                    size: 20,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                  onPressed: () => setState(() => _obscureOtp = !_obscureOtp),
+                                ),
                               ),
                             ),
                             if (_statusMsg != null) ...[
