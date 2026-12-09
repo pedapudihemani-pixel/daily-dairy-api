@@ -197,24 +197,20 @@ export function createDatabase(dbPath = ':memory:') {
     );
   `);
 
-  // Safe migrations for existing SQLite databases
   try {
     db.exec("ALTER TABLE products ADD COLUMN image_url TEXT DEFAULT '';");
   } catch {
-    // Column already exists
+
   }
   try {
     db.exec("ALTER TABLE users ADD COLUMN fcm_token TEXT DEFAULT '';");
   } catch {
-    // Column already exists
+
   }
 
   return db;
 }
 
-/**
- * Run a synchronous function inside a SQLite IMMEDIATE transaction.
- */
 export function runInTransaction(db, fn) {
   db.exec('BEGIN IMMEDIATE');
   try {
@@ -225,7 +221,7 @@ export function runInTransaction(db, fn) {
     try {
       db.exec('ROLLBACK');
     } catch {
-      // ignore rollback error if already aborted
+
     }
     throw err;
   }

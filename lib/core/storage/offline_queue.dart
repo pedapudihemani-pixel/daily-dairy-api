@@ -4,9 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 class OfflineDeliveryAction {
   final String idempotencyKey;
   final String deliveryId;
-  final String status; // 'delivered' | 'not_delivered'
+  final String status;
   final String? notDeliveredReason;
-  final String proofType; // 'gps' | 'photo'
+  final String proofType;
   final double? proofLat;
   final double? proofLng;
   final String? proofPhotoBase64;
@@ -63,7 +63,6 @@ class OfflineDeliveryAction {
   }
 }
 
-/// Persistent offline action queue & route cache for Rider morning routes.
 class OfflineQueueStorage {
   static const String _queueKey = 'rider_offline_queue_v1';
   static const String _routeCacheKey = 'rider_route_cache_v1';
@@ -80,7 +79,7 @@ class OfflineQueueStorage {
 
   Future<void> enqueue(OfflineDeliveryAction action) async {
     final current = await getPendingActions();
-    // Deduplicate by deliveryId so the same stop isn't queued twice locally
+
     final filtered = current.where((a) => a.deliveryId != action.deliveryId).toList();
     filtered.add(action);
     final prefs = await SharedPreferences.getInstance();

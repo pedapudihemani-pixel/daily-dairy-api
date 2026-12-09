@@ -2,9 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-
-
-
 const Color _gold = Color(0xFFC9A24A);
 const Color _goldLight = Color(0xFFE8C46A);
 const Color _green = Color(0xFF0B3D2C);
@@ -21,7 +18,7 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
-  static const double _total = 3.0; // seconds
+  static const double _total = 3.0;
 
   late final AnimationController _c = AnimationController(
     vsync: this,
@@ -95,7 +92,7 @@ class _SplashScreenState extends State<SplashScreen>
           ),
           child: Stack(
             children: [
-              // floating gold sparkles
+
               Positioned.fill(
                 child: AnimatedBuilder(
                   animation: Listenable.merge([_c, _loop]),
@@ -112,7 +109,7 @@ class _SplashScreenState extends State<SplashScreen>
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         const Spacer(flex: 5),
-                    // bottle logo
+
                     AnimatedBuilder(
                       animation: Listenable.merge([_c, _loop]),
                       builder: (_, _) => Opacity(
@@ -135,7 +132,7 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
                     const SizedBox(height: 34),
-                    // title
+
                     _reveal(
                       _title,
                       const Text(
@@ -149,7 +146,7 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
                     const SizedBox(height: 12),
-                    // gold line with diamond
+
                     AnimatedBuilder(
                       animation: _rule,
                       builder: (_, _) {
@@ -177,7 +174,7 @@ class _SplashScreenState extends State<SplashScreen>
                       },
                     ),
                     const SizedBox(height: 12),
-                    // tagline
+
                     _reveal(
                       _tag,
                       const Text(
@@ -190,7 +187,7 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
                     const Spacer(flex: 5),
-                    // loader
+
                     AnimatedBuilder(
                       animation: Listenable.merge([_barIn, _bar]),
                       builder: (_, _) => Opacity(
@@ -264,7 +261,6 @@ class _BottlePainter extends CustomPainter {
       ..lineTo(48, 14)
       ..close();
 
-    // milk with moving wave
     canvas.save();
     canvas.clipPath(body);
     final y = 114 - 58 * fill;
@@ -279,7 +275,6 @@ class _BottlePainter extends CustomPainter {
     canvas.drawPath(wave, Paint()..color = _cream);
     canvas.restore();
 
-    // milk drop in the middle
     final drop = Path()
       ..moveTo(40, 66)
       ..cubicTo(40, 66, 33, 75, 33, 80)
@@ -292,7 +287,6 @@ class _BottlePainter extends CustomPainter {
       Paint()..color = const Color.fromRGBO(11, 61, 44, 0.85),
     );
 
-    // gold outline drawing itself
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
@@ -303,7 +297,6 @@ class _BottlePainter extends CustomPainter {
       canvas.drawPath(m.extractPath(0, m.length * draw), stroke);
     }
 
-    // cap
     canvas.save();
     canvas.translate(0, -10 * (1 - cap));
     canvas.drawRRect(

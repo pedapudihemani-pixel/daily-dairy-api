@@ -30,7 +30,7 @@ class PushNotificationService {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
 
     try {
-      // Create high-importance Android notification channel for heads-up banners
+
       const initSettings = InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       );
@@ -58,7 +58,6 @@ class PushNotificationService {
         sound: true,
       );
 
-      // Show real heads-up Android notification even while app is open in foreground
       FirebaseMessaging.onMessage.listen((RemoteMessage msg) {
         final title = msg.notification?.title ?? 'Daily Dairy';
         final body = msg.notification?.body ?? '';

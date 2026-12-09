@@ -39,7 +39,7 @@ function tryServeStaticWeb(pathname, res) {
   }
 
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    // Fallback to admin panel if no root index.html exists
+
     const rootIndex = path.join(PUBLIC_DIR, 'index.html');
     const adminIndex = path.join(PUBLIC_DIR, 'admin', 'index.html');
     filePath = fs.existsSync(rootIndex) ? rootIndex : adminIndex;

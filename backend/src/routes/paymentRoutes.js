@@ -9,7 +9,7 @@ import {
 import { evaluateRechargeOffer } from '../services/offerService.js';
 
 export function registerPaymentRoutes(router) {
-  // Preview offer saving before payment (server-side truth)
+
   router.post('/api/payments/preview-offer', ({ db, user, body, nowMs }) => {
     if (!user) throw new HttpError(401, 'UNAUTHORIZED', 'Please sign in first.');
     const amountPaise = Number(body.amountPaise || 0);
@@ -28,7 +28,6 @@ export function registerPaymentRoutes(router) {
     };
   });
 
-  // Step 1: Create Razorpay Test Mode Order on backend
   router.post('/api/payments/razorpay/order', async ({ db, user, body, nowMs }) => {
     if (!user) throw new HttpError(401, 'UNAUTHORIZED', 'Please sign in first.');
     return createRazorpayOrder(db, {
@@ -39,7 +38,6 @@ export function registerPaymentRoutes(router) {
     });
   });
 
-  // Step 2: Verify Razorpay HMAC-SHA256 signature on backend & credit wallet idempotently
   router.post('/api/payments/razorpay/verify', ({ db, user, body, nowMs }) => {
     if (!user) throw new HttpError(401, 'UNAUTHORIZED', 'Please sign in first.');
     return verifyAndCreditRazorpayPayment(db, {
@@ -51,10 +49,6 @@ export function registerPaymentRoutes(router) {
     });
   });
 
-  // Test-mode checkout simulator (ONLY for rzp_test_* keys):
-  // Simulates Razorpay's test card / UPI callback by generating a valid test payment ID & HMAC signature on the server,
-  // then running the exact same server-side verification & idempotent wallet credit path.
-  // Secret key NEVER leaves the backend!
   router.post('/api/payments/razorpay/test-complete', ({ db, user, body, nowMs }) => {
     if (!user) throw new HttpError(401, 'UNAUTHORIZED', 'Please sign in first.');
     if (!config.razorpayKeyId.startsWith('rzp_test_')) {
@@ -78,7 +72,6 @@ export function registerPaymentRoutes(router) {
     });
   });
 
-  // Razorpay Webhook handler (verifies X-Razorpay-Signature header, idempotently credits wallet)
   router.post('/api/payments/razorpay/webhook', ({ db, req, body, rawBody, nowMs }) => {
     const sigHeader = req.headers['x-razorpay-signature'];
     if (!sigHeader) {

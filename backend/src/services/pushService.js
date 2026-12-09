@@ -71,10 +71,6 @@ async function getGoogleAccessToken(creds) {
   return cachedAccessToken;
 }
 
-/**
- * Persist notification in SQLite and fire an async FCM HTTP v1 push if the user has a registered device token.
- * Safe to call inside or right after DB mutations; never throws into core business flows.
- */
 export function notifyUser(db, { userId, title, body, type = 'general', data = {}, nowMs = Date.now() }) {
   try {
     const id = generateId('ntf');
@@ -87,7 +83,6 @@ export function notifyUser(db, { userId, title, body, type = 'general', data = {
     const fcmToken = user?.fcm_token?.trim();
     if (!fcmToken) return { saved: true, pushed: false };
 
-    // Fire-and-forget FCM HTTP v1 delivery
     sendFcmV1({ token: fcmToken, title, body, data: { type, ...data } }).catch((err) => {
       console.warn(`[push] FCM send failed for ${userId}:`, err.message);
     });

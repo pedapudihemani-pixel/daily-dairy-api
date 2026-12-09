@@ -13,7 +13,7 @@ function requireRider(user) {
 }
 
 export function registerRiderRoutes(router) {
-  // Get today's (or specified date's) ordered route + hub load summary
+
   router.get('/api/rider/route', ({ db, user, query, nowMs }) => {
     requireRider(user);
     const riderId = user.role === 'admin' && query.riderId ? query.riderId : user.sub;
@@ -24,7 +24,6 @@ export function registerRiderRoutes(router) {
     });
   });
 
-  // Mark a single stop Delivered or Not Delivered (online)
   router.post('/api/rider/deliveries/:id/mark', ({ db, user, params, body, nowMs }) => {
     requireRider(user);
     const riderId = user.role === 'admin' ? null : user.sub;
@@ -47,7 +46,6 @@ export function registerRiderRoutes(router) {
     });
   });
 
-  // Batch sync offline-queued rider actions without duplicates
   router.post('/api/rider/sync', ({ db, user, body, nowMs }) => {
     requireRider(user);
     const riderId = user.role === 'admin' ? null : user.sub;
@@ -55,7 +53,6 @@ export function registerRiderRoutes(router) {
     return syncOfflineRiderActions(db, { riderId, actions, nowMs });
   });
 
-  // Reorder stops on rider's route
   router.put('/api/rider/route/reorder', ({ db, user, body }) => {
     requireRider(user);
     const orderedIds = Array.isArray(body.deliveryIds) ? body.deliveryIds : [];

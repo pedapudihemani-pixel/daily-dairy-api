@@ -36,7 +36,7 @@ class AppController extends ChangeNotifier {
         PushNotificationService.registerDeviceToken(api);
       }
     } catch (_) {
-      // Clear stale token if backend unreachable or token invalid
+
       currentUser = null;
       api.setToken(null);
     } finally {

@@ -16,7 +16,7 @@ function requireAdmin(user) {
 }
 
 export function registerAdminRoutes(router) {
-  // Dashboard: Today's live delivery status per route + revenue & not-delivered rate
+
   router.get('/api/admin/dashboard', ({ db, user, nowMs }) => {
     requireAdmin(user);
     const today = formatIstDate(nowMs);
@@ -78,13 +78,11 @@ export function registerAdminRoutes(router) {
     };
   });
 
-  // Tomorrow's (or any date's) Demand Sheet (procurement & packing)
   router.get('/api/admin/demand', ({ db, user, query, nowMs }) => {
     requireAdmin(user);
     return getAdminDemandSheet(db, { targetDate: query.date || null, nowMs });
   });
 
-  // Products CRUD
   router.get('/api/admin/products', ({ db, user }) => {
     requireAdmin(user);
     return { products: db.prepare('SELECT * FROM products ORDER BY is_active DESC, name ASC').all() };
@@ -141,7 +139,6 @@ export function registerAdminRoutes(router) {
     return { product: db.prepare('SELECT * FROM products WHERE id = ?').get(params.id) };
   });
 
-  // Customers list with subscriptions & wallet balance
   router.get('/api/admin/customers', ({ db, user }) => {
     requireAdmin(user);
     const customers = db.prepare(`
@@ -181,7 +178,6 @@ export function registerAdminRoutes(router) {
     };
   });
 
-  // Manual wallet credit / debit with required reason
   router.post('/api/admin/customers/:id/wallet-adjust', ({ db, user, params, body, nowMs }) => {
     requireAdmin(user);
     const tx = adminAdjustWallet(db, {
@@ -202,7 +198,6 @@ export function registerAdminRoutes(router) {
     return { transaction: tx };
   });
 
-  // Riders list, add rider, assign customer to rider
   router.get('/api/admin/riders', ({ db, user }) => {
     requireAdmin(user);
     const riders = db.prepare(`
@@ -243,12 +238,11 @@ export function registerAdminRoutes(router) {
     if (!rider) throw new HttpError(404, 'RIDER_NOT_FOUND', 'Rider not found.');
 
     db.prepare("UPDATE users SET rider_id = ? WHERE id = ? AND role = 'consumer'").run(riderId, params.id);
-    // Also reassign pending deliveries
+
     db.prepare("UPDATE deliveries SET rider_id = ? WHERE user_id = ? AND status = 'pending'").run(riderId, params.id);
     return { ok: true, customerId: params.id, riderId };
   });
 
-  // Offers CRUD + usage stats
   router.get('/api/admin/offers', ({ db, user }) => {
     requireAdmin(user);
     return { offers: listOffersWithStats(db) };
@@ -326,7 +320,6 @@ export function registerAdminRoutes(router) {
     return { offer: db.prepare('SELECT * FROM offers WHERE id = ?').get(params.id) };
   });
 
-  // Complaints queue with resolve & refund-to-wallet
   router.get('/api/admin/complaints', ({ db, user }) => {
     requireAdmin(user);
     const complaints = db.prepare(`
@@ -382,7 +375,6 @@ export function registerAdminRoutes(router) {
     });
   });
 
-  // Settings (configurable 8:00 PM cutoff & 7:00 AM lockout)
   router.get('/api/admin/settings', ({ db, user }) => {
     requireAdmin(user);
     return { settings: getSettings(db) };

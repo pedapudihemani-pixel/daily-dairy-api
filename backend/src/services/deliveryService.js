@@ -15,11 +15,6 @@ export const ALLOWED_NOT_DELIVERED_REASONS = [
   'Missed delivery window',
 ];
 
-/**
- * Enforce the 7:00 AM IST lockout on the server:
- * Automatically transition all still-pending stops for `today` to `not_delivered`
- * with reason "Missed delivery window" and 0 charge.
- */
 export function enforceMorningLockout(db, nowMs = Date.now()) {
   const settings = getSettings(db);
   const lockout = getLockoutInfo(nowMs, settings.lockoutTime);
@@ -45,20 +40,15 @@ export function enforceMorningLockout(db, nowMs = Date.now()) {
   };
 }
 
-/**
- * Get a rider's route + hub load summary for a given date (default: today IST).
- */
 export function getRiderRoute(db, { riderId, targetDate = null, nowMs = Date.now() }) {
   const settings = getSettings(db);
   const today = formatIstDate(nowMs);
   const date = targetDate || today;
 
-  // Ensure route is materialized from single source of truth for future/tomorrow dates
   if (date > today) {
     syncPendingDeliveriesForDate(db, date);
   }
 
-  // Enforce lockout automatically when viewing today's route after lockout
   let lockoutStatus = getLockoutInfo(nowMs, settings.lockoutTime);
   if (date === today && lockoutStatus.isLockedOut) {
     enforceMorningLockout(db, nowMs);
@@ -80,7 +70,6 @@ export function getRiderRoute(db, { riderId, targetDate = null, nowMs = Date.now
     ORDER BY d.stop_order ASC, d.id ASC
   `).all(riderId, date);
 
-  // Build hub load summary (total units of each product to pick up at shift start)
   const loadMap = new Map();
   const stops = rows.map((r) => {
     const items = JSON.parse(r.items_json || '[]');
@@ -134,16 +123,6 @@ export function getRiderRoute(db, { riderId, targetDate = null, nowMs = Date.now
   };
 }
 
-/**
- * Mark a delivery stop as Delivered or Not Delivered.
- * - Server-enforced 7:00 AM IST lockout (never trusts client clock blindly).
- * - Offline sync support: accepts offline-captured `delivered` actions ONLY if:
- *   1. `isOfflineSync` is true and `clientTimestampMs` is before lockout, AND
- *   2. server sync time is within `offlineGraceMinutes` (default 30 min) after lockout, AND
- *   3. `clientClockOffsetMs` (if provided) does not indicate clock tampering, AND
- *   4. Proof of delivery (GPS or photo) is present.
- * - Strictly idempotent via `idempotencyKey` AND delivery status check so wallet is NEVER double-charged.
- */
 export function markDeliveryStop(db, {
   deliveryId,
   riderId,
@@ -174,7 +153,7 @@ export function markDeliveryStop(db, {
   const actionKey = idempotencyKey || `delivery_action:${deliveryId}:${status}`;
 
   return runInTransaction(db, () => {
-    // 1. Check idempotency key first (duplicate offline sync or double tap)
+
     const existingByKey = db.prepare('SELECT * FROM deliveries WHERE idempotency_key = ?').get(actionKey);
     if (existingByKey) {
       return {
@@ -192,7 +171,6 @@ export function markDeliveryStop(db, {
       throw new HttpError(403, 'FORBIDDEN_ROUTE', 'This stop is not assigned to your route.');
     }
 
-    // 2. If already finalized as delivered, return idempotently (never double charge!)
     if (delivery.status === 'delivered') {
       return {
         duplicate: true,
@@ -201,7 +179,6 @@ export function markDeliveryStop(db, {
       };
     }
 
-    // 3. Server-enforced 7:00 AM IST Lockout check for marking Delivered
     if (status === 'delivered' && delivery.delivery_date === lockout.today && lockout.isLockedOut) {
       let allowOfflineGrace = false;
 
@@ -219,7 +196,7 @@ export function markDeliveryStop(db, {
       }
 
       if (!allowOfflineGrace) {
-        // Auto-close as missed delivery window if still pending, and do NOT charge customer
+
         if (delivery.status === 'pending') {
           const nowStr = formatIstDateTime(nowMs);
           db.prepare(`
@@ -272,14 +249,12 @@ export function markDeliveryStop(db, {
       };
     }
 
-    // 4. Status === 'delivered': Require proof (GPS or photo)
     const hasGps = proofLat != null && proofLng != null;
     const hasPhoto = Boolean(proofPhotoBase64);
     if (!hasGps && !hasPhoto) {
       throw new HttpError(400, 'PROOF_REQUIRED', 'Proof of delivery (GPS location or photo) is required.');
     }
 
-    // Server-side offer calculation (e.g. FIRST7 milk at ₹1)
     const { offer, discountPaise } = evaluateDeliveryOffer(db, {
       userId: delivery.user_id,
       totalPaise: delivery.total_paise,
@@ -288,7 +263,6 @@ export function markDeliveryStop(db, {
     });
     const chargePaise = Math.max(0, delivery.total_paise - discountPaise);
 
-    // Deduct from prepaid wallet idempotently (unless paid via COD cash collected)
     let walletTx = null;
     if (cashCollectedPaise === 0 && chargePaise > 0) {
       const user = db.prepare('SELECT wallet_balance_paise FROM users WHERE id = ?').get(delivery.user_id);
@@ -303,7 +277,6 @@ export function markDeliveryStop(db, {
       });
       walletTx = res.transaction;
 
-      // Track streak: if wallet balance went negative (failed payment), reset streak; otherwise increment!
       if (user.wallet_balance_paise < chargePaise) {
         resetStreak(db, delivery.user_id);
       } else {
@@ -324,7 +297,6 @@ export function markDeliveryStop(db, {
       });
     }
 
-    // Update empty glass bottles counter if collected
     if (bottlesCollected > 0) {
       db.prepare(`
         UPDATE users
@@ -391,10 +363,6 @@ export function markDeliveryStop(db, {
   });
 }
 
-/**
- * Batch offline sync endpoint handler: processes an ordered array of queued rider actions.
- * Returns per-action status so the client can remove succeeded/duplicate items from its queue.
- */
 export function syncOfflineRiderActions(db, { riderId, actions = [], nowMs = Date.now() }) {
   const results = [];
   for (const action of actions) {

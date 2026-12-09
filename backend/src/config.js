@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
-// Automatically load backend/.env when running the server (skipped during isolated unit tests)
 const envPath = path.join(rootDir, '.env');
 if (!process.env.NODE_TEST_CONTEXT && fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
   process.loadEnvFile(envPath);

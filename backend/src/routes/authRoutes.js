@@ -3,7 +3,7 @@ import { formatIstDateTime } from '../utils/ist.js';
 import { generateId, HttpError, signToken } from '../utils/http.js';
 
 export function registerAuthRoutes(router) {
-  // Step 1: Request OTP (mock OTP = 123456)
+
   router.post('/api/auth/request-otp', ({ body }) => {
     const phone = String(body.phone || '').replace(/\D/g, '').slice(-10);
     if (phone.length !== 10) {
@@ -17,7 +17,6 @@ export function registerAuthRoutes(router) {
     };
   });
 
-  // Step 2: Verify OTP & sign in (auto-creates consumer if phone is new)
   router.post('/api/auth/verify-otp', ({ db, body }) => {
     const phone = String(body.phone || '').replace(/\D/g, '').slice(-10);
     const otp = String(body.otp || '').trim();
@@ -50,7 +49,6 @@ export function registerAuthRoutes(router) {
     };
   });
 
-  // Current profile
   router.get('/api/auth/me', ({ db, user }) => {
     if (!user) throw new HttpError(401, 'UNAUTHORIZED', 'Authentication required.');
     const fresh = db.prepare('SELECT * FROM users WHERE id = ?').get(user.sub);
@@ -58,7 +56,6 @@ export function registerAuthRoutes(router) {
     return { user: sanitizeUser(fresh), serverTimeMs: Date.now() };
   });
 
-  // Register/update device FCM token for push notifications
   router.post('/api/auth/fcm-token', ({ db, user, body }) => {
     if (!user) throw new HttpError(401, 'UNAUTHORIZED', 'Authentication required.');
     const fcmToken = String(body.fcmToken || '').trim();
@@ -67,7 +64,6 @@ export function registerAuthRoutes(router) {
     return { ok: true };
   });
 
-  // List recent notifications for logged-in user
   router.get('/api/notifications', ({ db, user }) => {
     if (!user) throw new HttpError(401, 'UNAUTHORIZED', 'Authentication required.');
     const notifications = db.prepare(

@@ -471,7 +471,7 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Royal Balance Hero Card
+
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(

@@ -25,7 +25,7 @@ export function sendJson(res, status, payload) {
 export async function readJsonBody(req) {
   const chunks = [];
   let totalBytes = 0;
-  const MAX_BYTES = 5 * 1024 * 1024; // 5MB (allows base64 proof/complaint photos)
+  const MAX_BYTES = 5 * 1024 * 1024;
 
   for await (const chunk of req) {
     totalBytes += chunk.length;
@@ -45,9 +45,6 @@ export async function readJsonBody(req) {
   }
 }
 
-/**
- * Lightweight HMAC-SHA256 signed bearer token (no external JWT library needed).
- */
 export function signToken(payload) {
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
   const body = Buffer.from(

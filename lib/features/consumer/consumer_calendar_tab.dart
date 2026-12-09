@@ -161,7 +161,6 @@ class _ConsumerCalendarTabState extends State<ConsumerCalendarTab> {
           ),
           const SizedBox(height: 12),
 
-          // Compact visual month strip
           AppCard(
             child: Wrap(
               spacing: 8,

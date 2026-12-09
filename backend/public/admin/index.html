@@ -79,7 +79,6 @@
       overflow-x: hidden;
     }
 
-    /* Keyframe Animations */
     @keyframes fadeSlideUp {
       from {
         opacity: 0;
@@ -191,7 +190,6 @@
       animation-delay: 0.20s;
     }
 
-    /* Executive Split-Screen Login View */
     .login-wrap {
       min-height: 100vh;
       display: grid;
@@ -435,7 +433,6 @@
       }
     }
 
-    /* Shell */
     .app {
       display: flex;
       min-height: 100vh;
@@ -599,7 +596,6 @@
       gap: 18px;
     }
 
-    /* Cards & Grids */
     .grid {
       display: grid;
       gap: 14px;
@@ -791,7 +787,6 @@
       margin-bottom: 4px;
     }
 
-    /* Form Controls & Buttons */
     label {
       display: block;
       font-size: 12px;
@@ -877,7 +872,6 @@
       font-size: 12px;
     }
 
-    /* Tables & Badges */
     .table-wrap {
       overflow-x: auto;
     }
@@ -982,7 +976,6 @@
       display: none !important;
     }
 
-    /* Custom Royal Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1082,11 +1075,11 @@
         white-space: nowrap;
       }
     }
-  </style>
+</style>
 </head>
 
 <body>
-  <!-- EXECUTIVE SPLIT-SCREEN LOGIN VIEW -->
+  
   <div id="loginView" class="login-wrap">
     <section class="login-left">
       <div class="login-brand-row">
@@ -1200,7 +1193,7 @@
     </section>
   </div>
 
-  <!-- ADMIN CONSOLE VIEW -->
+  
   <div id="appView" class="app hidden">
     <aside class="sidebar">
       <div class="brand">
@@ -1283,7 +1276,7 @@
     </div>
   </div>
 
-  <!-- MODAL CONTAINER -->
+  
   <div id="modalRoot" class="hidden"></div>
   <div id="toast" class="toast hidden"></div>
 
@@ -1314,7 +1307,6 @@
       return '/admin/images/cow_milk.jpg';
     }
 
-    // Live IST Clock in Topbar
     function tickIstClock() {
       const now = new Date(Date.now() + 5.5 * 3600 * 1000);
       const hh = String(now.getUTCHours()).padStart(2, '0');
@@ -1490,7 +1482,6 @@
       });
     }
 
-    /* 1. EXECUTIVE ROYAL DASHBOARD */
     async function renderDashboard(root) {
       const [dash, cmpRes] = await Promise.all([api('/api/admin/dashboard'), api('/api/admin/complaints')]);
       const t = dash.totals;
@@ -1598,7 +1589,6 @@
           </div>
         </div>`;
 
-      // Trigger smooth radial gauge & KPI counter animations after paint
       requestAnimationFrame(() => {
         const g = document.getElementById('heroGauge');
         if (g) g.style.strokeDashoffset = gaugeOffset.toFixed(1);
@@ -1626,7 +1616,6 @@
       });
     }
 
-    /* 2. DEMAND SHEET */
     async function renderDemand(root) {
       const d = await api('/api/admin/demand');
       cachedDemand = d;
@@ -1691,7 +1680,6 @@
       toast('CSV downloaded');
     }
 
-    /* 3. PRODUCTS */
     async function renderProducts(root) {
       const { products } = await api('/api/admin/products');
       const rows = products.map(p => `
@@ -1798,7 +1786,6 @@
       refreshCurrent();
     }
 
-    /* 4. CUSTOMERS */
     async function renderCustomers(root) {
       const [cRes, rRes] = await Promise.all([api('/api/admin/customers'), api('/api/admin/riders')]);
       cachedCustomers = cRes.customers;
@@ -1866,7 +1853,6 @@
       toast('Customer reassigned to rider route');
     }
 
-    /* 5. RIDERS FLEET */
     async function renderRiders(root) {
       const { riders } = await api('/api/admin/riders');
       const rows = riders.map(r => `
@@ -1912,7 +1898,6 @@
       });
     }
 
-    /* 6. OFFERS & IST SETTINGS */
     async function renderOffers(root) {
       const [oRes, sRes] = await Promise.all([api('/api/admin/offers'), api('/api/admin/settings')]);
       const s = sRes.settings;
@@ -2014,7 +1999,6 @@
       refreshCurrent();
     }
 
-    // Auto-restore session
     if (token) {
       api('/api/auth/me').then(res => {
         if (res.user.role === 'admin') {
@@ -2025,7 +2009,8 @@
         }
       }).catch(() => logout());
     }
-  </script>
+
+</script>
 </body>
 
 </html>

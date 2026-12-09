@@ -7,16 +7,6 @@ export const MILESTONES = [
   { days: 90, badgeName: '90-Day Gold Patron', rewardType: 'wallet_credit', rewardValuePaise: 20000, description: '90-day streak reward: ₹200 wallet credit' },
 ];
 
-/**
- * Update a consumer's delivery streak after a successful paid delivery,
- * and award any newly reached milestone rewards exactly once.
- * Must be called inside a DB transaction.
- *
- * Vacation Pause Policy:
- * - Planned vacation pauses FREEZE (preserve) the streak rather than resetting it.
- * - Successful paid deliveries increment streak_days by 1.
- * - Unplanned payment failures or non-paused missed deliveries reset streak_days to 0.
- */
 export function incrementStreakAndAwardMilestones(db, userId, nowMs = Date.now()) {
   const user = db.prepare('SELECT streak_days, longest_streak, wallet_balance_paise FROM users WHERE id = ?').get(userId);
   if (!user) return { streakDays: 0, awardedMilestones: [] };
@@ -44,7 +34,6 @@ export function incrementStreakAndAwardMilestones(db, userId, nowMs = Date.now()
           VALUES (?, ?, ?, ?, ?, ?, ?)
         `).run(rewardId, userId, m.days, m.badgeName, m.rewardType, m.rewardValuePaise, nowStr);
 
-        // Credit wallet atomically with idempotency key
         runningBalance += m.rewardValuePaise;
         db.prepare('UPDATE users SET wallet_balance_paise = ? WHERE id = ?').run(runningBalance, userId);
         db.prepare(`
@@ -70,16 +59,10 @@ export function incrementStreakAndAwardMilestones(db, userId, nowMs = Date.now()
   return { streakDays: nextStreak, longestStreak: nextLongest, awardedMilestones };
 }
 
-/**
- * Reset streak on unplanned failed payment (not called for planned vacation pauses).
- */
 export function resetStreak(db, userId) {
   db.prepare('UPDATE users SET streak_days = 0 WHERE id = ?').run(userId);
 }
 
-/**
- * Get a consumer's streak summary + earned and upcoming milestones.
- */
 export function getStreakSummary(db, userId) {
   const user = db.prepare('SELECT streak_days, longest_streak FROM users WHERE id = ?').get(userId);
   const earned = db.prepare(

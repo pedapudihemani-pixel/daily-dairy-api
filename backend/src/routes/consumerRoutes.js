@@ -21,7 +21,7 @@ function requireConsumer(user) {
 }
 
 export function registerConsumerRoutes(router) {
-  // Public/Consumer active product catalogue
+
   router.get('/api/products', ({ db }) => {
     const products = db.prepare(
       'SELECT * FROM products WHERE is_active = 1 ORDER BY category ASC, price_paise ASC',
@@ -29,7 +29,6 @@ export function registerConsumerRoutes(router) {
     return { products };
   });
 
-  // Consumer home dashboard (one round-trip for snappy mobile UX)
   router.get('/api/consumer/home', ({ db, user, nowMs }) => {
     requireConsumer(user);
     const freshUser = db.prepare('SELECT * FROM users WHERE id = ?').get(user.sub);
@@ -83,7 +82,6 @@ export function registerConsumerRoutes(router) {
     };
   });
 
-  // Create subscription
   router.post('/api/consumer/subscriptions', ({ db, user, body, nowMs }) => {
     requireConsumer(user);
     return createSubscription(db, {
@@ -97,7 +95,6 @@ export function registerConsumerRoutes(router) {
     });
   });
 
-  // Skip tomorrow (or day-after-tomorrow if past cutoff)
   router.post('/api/consumer/subscriptions/skip', ({ db, user, body, nowMs }) => {
     requireConsumer(user);
     return skipNextDelivery(db, {
@@ -108,7 +105,6 @@ export function registerConsumerRoutes(router) {
     });
   });
 
-  // Pause subscription for vacation date range
   router.post('/api/consumer/subscriptions/:id/pause', ({ db, user, params, body, nowMs }) => {
     requireConsumer(user);
     return pauseSubscription(db, {
@@ -120,7 +116,6 @@ export function registerConsumerRoutes(router) {
     });
   });
 
-  // Change subscription quantity
   router.patch('/api/consumer/subscriptions/:id/quantity', ({ db, user, params, body, nowMs }) => {
     requireConsumer(user);
     return updateSubscriptionQuantity(db, {
@@ -131,7 +126,6 @@ export function registerConsumerRoutes(router) {
     });
   });
 
-  // One-time add-on for tomorrow
   router.post('/api/consumer/addons', ({ db, user, body, nowMs }) => {
     requireConsumer(user);
     return createAddon(db, {
@@ -143,7 +137,6 @@ export function registerConsumerRoutes(router) {
     });
   });
 
-  // Update delivery instructions (e.g. ring bell, leave at door, hang bag on gate)
   router.put('/api/consumer/delivery-instructions', ({ db, user, body }) => {
     requireConsumer(user);
     const instructions = String(body.deliveryInstructions || '').trim();
@@ -154,7 +147,6 @@ export function registerConsumerRoutes(router) {
     return { ok: true, deliveryInstructions: instructions };
   });
 
-  // Wallet balance & ledger
   router.get('/api/consumer/wallet', ({ db, user, nowMs }) => {
     requireConsumer(user);
     const overview = getWalletOverview(db, user.sub);
@@ -164,11 +156,10 @@ export function registerConsumerRoutes(router) {
     return { ...overview, rechargeOffers: offers };
   });
 
-  // Delivery calendar (month or last 30 days)
   router.get('/api/consumer/calendar', ({ db, user, query, nowMs }) => {
     requireConsumer(user);
     const today = formatIstDate(nowMs);
-    const monthPrefix = query.month || today.slice(0, 7); // YYYY-MM
+    const monthPrefix = query.month || today.slice(0, 7);
 
     const deliveries = db.prepare(`
       SELECT id, delivery_date, status, not_delivered_reason, total_paise, discount_paise, charged_paise, items_json, proof_timestamp_ist
@@ -193,7 +184,6 @@ export function registerConsumerRoutes(router) {
     };
   });
 
-  // Raise a complaint (spoilt, leaked, missed)
   router.post('/api/consumer/complaints', ({ db, user, body, nowMs }) => {
     requireConsumer(user);
     const { deliveryId = null, category, description, photoBase64 = null } = body;

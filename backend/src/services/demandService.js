@@ -2,20 +2,14 @@ import { diffDays, formatIstDate, formatIstDateTime, getCutoffInfo, isoWeekday }
 import { generateId, HttpError } from '../utils/http.js';
 import { getSettings } from './settingsService.js';
 
-/**
- * Determine whether a subscription is scheduled to deliver on `targetDate` (YYYY-MM-DD),
- * taking into account start_date, vacation pause range, frequency, and overrides.
- */
 export function isSubscriptionDueOnDate(sub, targetDate, override = null) {
   if (!sub.is_active) return { due: false, quantity: 0, reason: 'inactive' };
   if (targetDate < sub.start_date) return { due: false, quantity: 0, reason: 'before_start' };
 
-  // Check vacation pause range (inclusive)
   if (sub.pause_start && sub.pause_end && targetDate >= sub.pause_start && targetDate <= sub.pause_end) {
     return { due: false, quantity: 0, reason: 'paused' };
   }
 
-  // Check frequency
   let matchesFreq = false;
   if (sub.frequency === 'daily') {
     matchesFreq = true;
@@ -31,7 +25,6 @@ export function isSubscriptionDueOnDate(sub, targetDate, override = null) {
     return { due: false, quantity: 0, reason: 'off_schedule' };
   }
 
-  // Check per-date override (skip or quantity change)
   if (override) {
     if (override.action === 'skip') {
       return { due: false, quantity: 0, reason: 'skipped' };
@@ -44,11 +37,6 @@ export function isSubscriptionDueOnDate(sub, targetDate, override = null) {
   return { due: true, quantity: sub.quantity, reason: 'scheduled' };
 }
 
-/**
- * Compute the single-source-of-truth delivery plan for a given `targetDate` (YYYY-MM-DD).
- * Combines active subscriptions + per-date overrides + scheduled add-ons.
- * Used by BOTH the Admin Demand Sheet AND the Rider Route Generator!
- */
 export function computePlannedStopsForDate(db, targetDate, { riderId = null } = {}) {
   const userQuery = riderId
     ? `SELECT * FROM users WHERE role = 'consumer' AND rider_id = ? ORDER BY id ASC`
@@ -174,10 +162,6 @@ export function computePlannedStopsForDate(db, targetDate, { riderId = null } = 
   };
 }
 
-/**
- * Sync the materialized `deliveries` table for a future/pending date so any skip, pause,
- * quantity update, or add-on immediately reflects on the rider's route too.
- */
 export function syncPendingDeliveriesForDate(db, targetDate) {
   const planned = computePlannedStopsForDate(db, targetDate);
   const plannedByUser = new Map(planned.stops.map((s) => [s.userId, s]));
@@ -185,7 +169,6 @@ export function syncPendingDeliveriesForDate(db, targetDate) {
   const existingRows = db.prepare('SELECT * FROM deliveries WHERE delivery_date = ?').all(targetDate);
   const existingByUser = new Map(existingRows.map((r) => [r.user_id, r]));
 
-  // Remove or mark skipped any pending delivery that is no longer planned
   for (const row of existingRows) {
     if (row.status === 'pending' && !plannedByUser.has(row.user_id)) {
       db.prepare(`
@@ -195,7 +178,6 @@ export function syncPendingDeliveriesForDate(db, targetDate) {
     }
   }
 
-  // Insert or update pending deliveries for planned stops
   const riderStopCounters = new Map();
   for (const stop of planned.stops) {
     const rKey = stop.riderId || 'unassigned';
@@ -230,9 +212,6 @@ export function syncPendingDeliveriesForDate(db, targetDate) {
   return planned;
 }
 
-/**
- * Consumer action: Create a new recurring subscription.
- */
 export function createSubscription(db, {
   userId,
   productId,
@@ -258,7 +237,6 @@ export function createSubscription(db, {
     throw new HttpError(400, 'WEEKDAYS_REQUIRED', 'Please choose at least one weekday (1=Mon..7=Sun).');
   }
 
-  // Enforce cutoff: start date cannot be earlier than earliestEditableDate
   const requestedStart = startDate || cutoff.earliestEditableDate;
   const effectiveStartDate = requestedStart < cutoff.earliestEditableDate
     ? cutoff.earliestEditableDate
@@ -274,7 +252,6 @@ export function createSubscription(db, {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
   `).run(id, userId, productId, quantity, frequency, JSON.stringify(weekdays), effectiveStartDate, nowStr, nowStr);
 
-  // Sync tomorrow/effective date so rider & admin see it immediately
   syncPendingDeliveriesForDate(db, effectiveStartDate);
 
   const subscription = db.prepare('SELECT * FROM subscriptions WHERE id = ?').get(id);
@@ -288,9 +265,6 @@ export function createSubscription(db, {
   };
 }
 
-/**
- * Consumer action: Skip tomorrow (or earliest editable date if after 8:00 PM IST cutoff).
- */
 export function skipNextDelivery(db, { userId, subscriptionId = null, targetDate = null, nowMs = Date.now() }) {
   const settings = getSettings(db);
   const cutoff = getCutoffInfo(nowMs, settings.cutoffTime);
@@ -320,7 +294,6 @@ export function skipNextDelivery(db, { userId, subscriptionId = null, targetDate
     upsert.run(generateId('ovr'), s.id, userId, effectiveDate, nowStr);
   }
 
-  // Immediately update single-source-of-truth deliveries for effectiveDate
   syncPendingDeliveriesForDate(db, effectiveDate);
 
   return {
@@ -334,9 +307,6 @@ export function skipNextDelivery(db, { userId, subscriptionId = null, targetDate
   };
 }
 
-/**
- * Consumer action: Pause subscription for a vacation date range.
- */
 export function pauseSubscription(db, { userId, subscriptionId, pauseStart, pauseEnd, nowMs = Date.now() }) {
   const settings = getSettings(db);
   const cutoff = getCutoffInfo(nowMs, settings.cutoffTime);
@@ -370,9 +340,6 @@ export function pauseSubscription(db, { userId, subscriptionId, pauseStart, paus
   };
 }
 
-/**
- * Consumer action: Change subscription quantity (applies from tomorrow before cutoff, day after tomorrow after cutoff).
- */
 export function updateSubscriptionQuantity(db, { userId, subscriptionId, quantity, nowMs = Date.now() }) {
   const settings = getSettings(db);
   const cutoff = getCutoffInfo(nowMs, settings.cutoffTime);
@@ -386,7 +353,7 @@ export function updateSubscriptionQuantity(db, { userId, subscriptionId, quantit
 
   const nowStr = formatIstDateTime(nowMs);
   if (cutoff.afterCutoff) {
-    // Preserve tomorrow's locked quantity via override, then update base subscription for day-after-tomorrow onwards
+
     db.prepare(`
       INSERT OR IGNORE INTO subscription_overrides (id, subscription_id, user_id, delivery_date, action, quantity, created_at)
       VALUES (?, ?, ?, ?, 'quantity', ?, ?)
@@ -409,9 +376,6 @@ export function updateSubscriptionQuantity(db, { userId, subscriptionId, quantit
   };
 }
 
-/**
- * Consumer action: One-time add-on for tomorrow's delivery (or day after tomorrow if past cutoff).
- */
 export function createAddon(db, { userId, productId, quantity, targetDate = null, nowMs = Date.now() }) {
   const settings = getSettings(db);
   const cutoff = getCutoffInfo(nowMs, settings.cutoffTime);
@@ -444,9 +408,6 @@ export function createAddon(db, { userId, productId, quantity, targetDate = null
   };
 }
 
-/**
- * Admin Demand Sheet for a date (defaults to tomorrow IST).
- */
 export function getAdminDemandSheet(db, { targetDate = null, nowMs = Date.now() }) {
   const settings = getSettings(db);
   const cutoff = getCutoffInfo(nowMs, settings.cutoffTime);

@@ -7,10 +7,6 @@ import { evaluateRechargeOffer, recordOfferRedemption } from './offerService.js'
 import { getSettings } from './settingsService.js';
 import { notifyUser } from './pushService.js';
 
-/**
- * Idempotently mutate a user's wallet inside an existing or new transaction.
- * If `idempotencyKey` was already processed, returns the existing transaction without double-charging/crediting.
- */
 export function applyWalletMutation(db, {
   userId,
   type,
@@ -52,9 +48,6 @@ export function applyWalletMutation(db, {
   return { duplicate: false, transaction: tx };
 }
 
-/**
- * Compute daily subscription cost and low-balance warning (< 2 days by default).
- */
 export function getWalletOverview(db, userId) {
   const user = db.prepare('SELECT wallet_balance_paise FROM users WHERE id = ?').get(userId);
   if (!user) throw new HttpError(404, 'USER_NOT_FOUND', 'User not found');
@@ -105,10 +98,6 @@ export function getWalletOverview(db, userId) {
   };
 }
 
-/**
- * Step 1 of Razorpay Test Mode recharge: Create a payment order on the server.
- * Secret key NEVER leaves the backend.
- */
 export async function createRazorpayOrder(db, { userId, amountPaise, offerCode = null, nowMs = Date.now() }) {
   if (!Number.isInteger(amountPaise) || amountPaise < 10000) {
     throw new HttpError(400, 'INVALID_AMOUNT', 'Minimum recharge amount is ₹100 (10000 paise).');
@@ -124,7 +113,6 @@ export async function createRazorpayOrder(db, { userId, amountPaise, offerCode =
   let razorpayOrderId = `order_test_${crypto.randomBytes(6).toString('hex')}`;
   let mode = 'razorpay_test_simulated';
 
-  // If real Razorpay test credentials (non-placeholder) are configured, call Razorpay Orders API
   const isRealTestKey = config.razorpayKeyId.startsWith('rzp_test_') &&
     !config.razorpayKeyId.includes('DailyDairyDemo');
 
@@ -161,7 +149,7 @@ export async function createRazorpayOrder(db, { userId, amountPaise, offerCode =
   return {
     orderId,
     razorpayOrderId,
-    razorpayKeyId: config.razorpayKeyId, // Public key ID only; secret NEVER sent
+    razorpayKeyId: config.razorpayKeyId,
     amountPaise,
     currency: 'INR',
     offer: offer ? { id: offer.id, code: offer.code, title: offer.title, bonusPaise } : null,
@@ -172,9 +160,6 @@ export async function createRazorpayOrder(db, { userId, amountPaise, offerCode =
   };
 }
 
-/**
- * Compute Razorpay HMAC-SHA256 payment signature.
- */
 export function computeRazorpaySignature(razorpayOrderId, razorpayPaymentId, secret = config.razorpayKeySecret) {
   return crypto
     .createHmac('sha256', secret)
@@ -182,10 +167,6 @@ export function computeRazorpaySignature(razorpayOrderId, razorpayPaymentId, sec
     .digest('hex');
 }
 
-/**
- * Step 2 of Razorpay Test Mode recharge: Verify signature on server & credit wallet idempotently.
- * Repeated callbacks or webhooks with the same payment/order NEVER credit twice.
- */
 export function verifyAndCreditRazorpayPayment(db, {
   razorpayOrderId,
   razorpayPaymentId,
@@ -233,7 +214,6 @@ export function verifyAndCreditRazorpayPayment(db, {
       WHERE id = ?
     `).run(razorpayPaymentId, nowStr, order.id);
 
-    // Credit base recharge amount idempotently
     applyWalletMutation(db, {
       userId: order.user_id,
       type: 'credit',
@@ -244,7 +224,6 @@ export function verifyAndCreditRazorpayPayment(db, {
       nowMs,
     });
 
-    // Credit offer bonus if applicable (server-side verified)
     if (order.offer_id && order.bonus_paise > 0) {
       const offer = db.prepare('SELECT code, title FROM offers WHERE id = ?').get(order.offer_id);
       recordOfferRedemption(db, {
@@ -288,9 +267,6 @@ export function verifyAndCreditRazorpayPayment(db, {
   });
 }
 
-/**
- * Admin manual wallet adjustment with required reason.
- */
 export function adminAdjustWallet(db, { userId, amountPaise, reason, adminId, nowMs = Date.now() }) {
   if (!reason || !reason.trim()) {
     throw new HttpError(400, 'REASON_REQUIRED', 'A reason is required for manual wallet adjustments.');

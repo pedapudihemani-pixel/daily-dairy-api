@@ -254,7 +254,7 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Royal Morning Cutoff Hero Card
+
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -319,7 +319,6 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
           ),
           const SizedBox(height: 12),
 
-          // Low Balance Warning (< 2 days)
           if (lowBalance) ...[
             InfoBanner.danger(
               title: 'Low Prepaid Balance',
@@ -332,7 +331,6 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
             const SizedBox(height: 12),
           ],
 
-          // Top KPI Row: Wallet + Streak + Empty Bottles
           Row(
             children: [
               Expanded(
@@ -363,7 +361,6 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
           ),
           const SizedBox(height: 10),
 
-          // Streak Milestones + Empty Bottles Strip
           _buildStreakMilestonesCard(streak),
           const SizedBox(height: 10),
           AppCard(
@@ -396,7 +393,6 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
 
           const SizedBox(height: 20),
 
-          // Active Subscriptions
           SectionHeader(
             title: 'Your Subscriptions',
             trailing: TextButton.icon(
@@ -423,7 +419,6 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
               const SizedBox(height: 10),
             ],
 
-          // Upcoming Add-ons
           if (addons.isNotEmpty) ...[
             const SizedBox(height: 12),
             const SectionHeader(title: 'Scheduled One-Time Add-ons'),
@@ -462,7 +457,6 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
 
           const SizedBox(height: 16),
 
-          // Delivery Instructions
           SectionHeader(
             title: 'Delivery Instructions',
             trailing: TextButton(
@@ -497,7 +491,6 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
             ),
           ),
 
-          // Active Offers Strip
           if (offers.isNotEmpty) ...[
             const SizedBox(height: 20),
             const SectionHeader(title: 'Available Offers'),

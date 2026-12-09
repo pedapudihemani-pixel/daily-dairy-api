@@ -79,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: AppColors.surfaceBg,
       body: Stack(
         children: [
-          // Clean Royal Emerald Top Header
+
           Positioned(
             top: 0,
             left: 0,
@@ -96,7 +96,6 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
 
-          // Scrollable Foreground Content
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 26, 20, 28),
@@ -106,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Centered Royal Crest & Brand Identity
+
                       Column(
                         children: [
                           Container(
@@ -166,7 +165,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       const SizedBox(height: 26),
 
-                      // Elevated Floating Royal Sign-In Card
                       Container(
                         decoration: BoxDecoration(
                           color: Colors.white,
@@ -297,7 +295,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       const SizedBox(height: 22),
 
-                      // Role Quick-Switch Section
                       Row(
                         children: [
                           Expanded(child: Divider(color: AppColors.borderStrong.withValues(alpha: 0.6))),

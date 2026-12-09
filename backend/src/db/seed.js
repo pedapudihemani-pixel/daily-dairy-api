@@ -1,15 +1,6 @@
 import { addDays, formatIstDate, formatIstDateTime } from '../utils/ist.js';
 import { runInTransaction } from './database.js';
 
-/**
- * Idempotently seed the database with:
- * - Default settings (20:00 IST cutoff, 07:00 IST lockout)
- * - 8 dairy products
- * - 1 Admin, 2 Riders, 20 Consumers (including 2 reviewer demo consumers)
- * - 3 Offers (First 7 Days @ ₹1, ₹100 Bonus on ₹2,000 Recharge, 2 Free Days on 30-Day Prepaid)
- * - 7 days of delivery history + wallet ledger
- * - Today's active routes for both riders
- */
 export function seedDatabase(db, nowMs = Date.now()) {
   const existingUsers = db.prepare('SELECT COUNT(*) as cnt FROM users').get();
   if (existingUsers.cnt > 0) {
@@ -20,7 +11,7 @@ export function seedDatabase(db, nowMs = Date.now()) {
   const nowStr = formatIstDateTime(nowMs);
 
   return runInTransaction(db, () => {
-    // 1. Settings
+
     const insertSetting = db.prepare(
       'INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, ?)',
     );
@@ -29,7 +20,6 @@ export function seedDatabase(db, nowMs = Date.now()) {
     insertSetting.run('low_balance_days', '2', nowStr);
     insertSetting.run('offline_grace_minutes', '30', nowStr);
 
-    // 2. Products (8 items)
     const products = [
       ['prod_cow_milk', 'Farm Fresh Cow Milk', '500 ml', 6000, 'Milk', '🥛', 'A2-rich fresh cow milk delivered chilled within 4 hours of milking.'],
       ['prod_buffalo_milk', 'Creamy Buffalo Milk', '500 ml', 7000, 'Milk', '🍼', 'Thick, high-fat buffalo milk ideal for curd, tea, and sweets.'],
@@ -49,7 +39,6 @@ export function seedDatabase(db, nowMs = Date.now()) {
       insertProduct.run(...p, nowStr);
     }
 
-    // 3. Users: 1 Admin, 2 Riders, 20 Consumers
     const insertUser = db.prepare(`
       INSERT INTO users (
         id, phone, name, role, address, lat, lng, delivery_instructions,
@@ -57,14 +46,12 @@ export function seedDatabase(db, nowMs = Date.now()) {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
-    // Admin
     insertUser.run(
       'usr_admin_1', '9999999999', 'Ananya Rao (Ops Admin)', 'admin',
       'Daily Dairy Central Hub, Indiranagar, Bengaluru', 12.9784, 77.6408, '',
       null, 0, 0, 0, 0, nowStr,
     );
 
-    // Riders
     insertUser.run(
       'usr_rider_1', '9000000001', 'Ravi Kumar', 'rider',
       'Indiranagar & Koramangala Hub, Bengaluru', 12.9784, 77.6408, '',
@@ -77,11 +64,11 @@ export function seedDatabase(db, nowMs = Date.now()) {
     );
 
     const customerData = [
-      // Demo Consumer 1: Active subscription, healthy balance, 6-day streak, 7 days history
+
       ['usr_cust_01', '9876543210', 'Hemani', '14, 12th Main, HAL 2nd Stage, Indiranagar, Bengaluru', 12.9718, 77.6412, 'Hang the insulated bag on the front gate', 'usr_rider_1', 85000, 6, 12, 3, 'prod_cow_milk', 2, 'daily'],
-      // Demo Consumer 2: Brand new account with NO subscription (for testing new sign-up + FIRST7 offer)
+
       ['usr_cust_02', '9876543211', 'Arjun Mehta', '402, Palm Meadows Apt, Koramangala 4th Block, Bengaluru', 12.9352, 77.6245, 'Leave at door, do not ring bell', 'usr_rider_1', 0, 0, 0, 0, null, 0, null],
-      // 18 more realistic Bengaluru customers (8 on Rider 1, 10 on Rider 2)
+
       ['usr_cust_03', '9876543212', 'Kavitha Nair', '22, 6th Cross, Indiranagar, Bengaluru', 12.9760, 77.6380, 'Leave in milk box near stairs', 'usr_rider_1', 9000, 5, 14, 2, 'prod_a2_gir', 1, 'daily'],
       ['usr_cust_04', '9876543213', 'Rohan Kulkarni', '88, 100ft Road, Indiranagar, Bengaluru', 12.9735, 77.6405, 'Ring bell once and leave at door', 'usr_rider_1', 124000, 9, 9, 1, 'prod_cow_milk', 1, 'daily'],
       ['usr_cust_05', '9876543214', 'Deepa Menon', '105, Shanthi Niketan, Koramangala 6th Block, Bengaluru', 12.9380, 77.6200, 'Hand over to security guard', 'usr_rider_1', 42000, 4, 10, 0, 'prod_buffalo_milk', 2, 'daily'],
@@ -90,7 +77,7 @@ export function seedDatabase(db, nowMs = Date.now()) {
       ['usr_cust_08', '9876543217', 'Siddharth Jain', '54, 1st Cross, Domlur Layout, Bengaluru', 12.9610, 77.6387, 'Leave at door, dog inside', 'usr_rider_1', 5000, 2, 6, 0, 'prod_cow_milk', 1, 'daily'],
       ['usr_cust_09', '9876543218', 'Lakshmi Narayanan', '77, 8th Main, Koramangala 1st Block, Bengaluru', 12.9279, 77.6309, 'Put inside blue crate', 'usr_rider_1', 91000, 11, 21, 4, 'prod_buffalo_milk', 1, 'daily'],
       ['usr_cust_10', '9876543219', 'Nikhil Verma', '19, Ejipura Main Rd, Koramangala, Bengaluru', 12.9420, 77.6220, 'Leave at door', 'usr_rider_1', 35000, 5, 5, 0, 'prod_cow_milk', 2, 'alternate'],
-      // Rider 2 customers (HSR Layout & Jayanagar)
+
       ['usr_cust_11', '9876543220', 'Sneha Reddy', '204, Sector 2, HSR Layout, Bengaluru', 12.9116, 77.6474, 'Hang bag on main gate', 'usr_rider_2', 78000, 8, 15, 2, 'prod_cow_milk', 2, 'daily'],
       ['usr_cust_12', '9876543221', 'Amit Deshmukh', '15, 27th Main, HSR Layout Sector 1, Bengaluru', 12.9140, 77.6510, 'Leave near shoe rack', 'usr_rider_2', 11000, 4, 8, 1, 'prod_a2_gir', 1, 'daily'],
       ['usr_cust_13', '9876543222', 'Pooja Bhat', '63, 4th T Block, Jayanagar, Bengaluru', 12.9250, 77.5938, 'Ring bell softly', 'usr_rider_2', 56000, 6, 6, 0, 'prod_buffalo_milk', 1, 'daily'],
@@ -123,10 +110,8 @@ export function seedDatabase(db, nowMs = Date.now()) {
       }
     }
 
-    // Add a second subscription (Curd) for Demo Consumer 1 so her cart is rich
     insertSub.run('sub_usr_cust_01_2', 'usr_cust_01', 'prod_curd', 1, 'daily', '[]', startHistoryDate, nowStr, nowStr);
 
-    // 4. Offers (3 server-side offers)
     const insertOffer = db.prepare(`
       INSERT INTO offers (
         id, code, title, description, type, value_paise, min_recharge_paise,
@@ -153,7 +138,6 @@ export function seedDatabase(db, nowMs = Date.now()) {
       'prepaid_free_days', 12000, 150000, 2, 'all', offerStart, offerEnd, 1, nowStr,
     );
 
-    // 5. 7 days of delivery history (today - 7 .. today - 1) + wallet transactions
     const insertDelivery = db.prepare(`
       INSERT INTO deliveries (
         id, user_id, rider_id, delivery_date, stop_order, status, not_delivered_reason,
@@ -168,7 +152,6 @@ export function seedDatabase(db, nowMs = Date.now()) {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
-    // Seed initial wallet recharge for active consumers
     for (const c of customerData) {
       const [id, , , , , , , , bal, , , , prodId] = c;
       if (!prodId) continue;
@@ -188,7 +171,6 @@ export function seedDatabase(db, nowMs = Date.now()) {
       }
     }
 
-    // 7 days of historical deliveries
     for (let dayOffset = -7; dayOffset <= -1; dayOffset++) {
       const dateStr = addDays(today, dayOffset);
       let r1Stop = 1;
@@ -206,7 +188,6 @@ export function seedDatabase(db, nowMs = Date.now()) {
         }
         const totalPaise = items.reduce((s, it) => s + it.pricePaise * it.quantity, 0);
 
-        // Make history realistic: 1 skipped day for Priya 7 days ago (so her current streak is 6 days!)
         let status = 'delivered';
         let reason = null;
         if (id === 'usr_cust_01' && dayOffset === -7) {
@@ -245,7 +226,6 @@ export function seedDatabase(db, nowMs = Date.now()) {
       }
     }
 
-    // 6. Seed Today's active route for both riders (mix of delivered & pending so dashboard looks alive)
     let todayR1 = 1;
     let todayR2 = 1;
     for (const c of customerData) {
@@ -260,7 +240,6 @@ export function seedDatabase(db, nowMs = Date.now()) {
       }
       const totalPaise = items.reduce((s, it) => s + it.pricePaise * it.quantity, 0);
 
-      // Leave first 2 stops already delivered on Rider 2, and keep Demo Consumer 1 & most stops pending for live testing!
       const isAlreadyDone = riderId === 'usr_rider_2' && stopOrder <= 2;
       const status = isAlreadyDone ? 'delivered' : 'pending';
       const delId = `del_${today}_${id}`;
@@ -280,7 +259,6 @@ export function seedDatabase(db, nowMs = Date.now()) {
       );
     }
 
-    // 7. Seed one sample open complaint for Admin Queue
     db.prepare(`
       INSERT INTO complaints (id, user_id, delivery_id, category, description, status, refund_paise, created_at)
       VALUES (?, ?, ?, ?, ?, 'open', 0, ?)

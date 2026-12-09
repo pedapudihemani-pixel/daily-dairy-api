@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 
-/// Reusable Royal confirmation dialog for signing out across Consumer and Rider flows.
 Future<void> showConfirmLogoutDialog(
   BuildContext context, {
   required Future<void> Function() onConfirm,

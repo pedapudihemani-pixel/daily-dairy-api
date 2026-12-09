@@ -31,7 +31,7 @@ class _RiderShellState extends State<RiderShell> {
   bool _syncing = false;
   bool _simulateOffline = false;
   bool _showTomorrow = false;
-  String _stopFilter = 'all'; // all | pending | done
+  String _stopFilter = 'all';
   String? _error;
 
   String _routeDate = '';
@@ -453,7 +453,7 @@ class _RiderShellState extends State<RiderShell> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // Offline Queue Banner
+
                   if (_simulateOffline || _pendingQueue.isNotEmpty) ...[
                     InfoBanner.warning(
                       title: _simulateOffline ? 'Offline Mode Active' : '${_pendingQueue.length} Action(s) Queued Offline',
@@ -471,7 +471,6 @@ class _RiderShellState extends State<RiderShell> {
                     const SizedBox(height: 12),
                   ],
 
-                  // 7:00 AM IST Lockout Banner
                   if (_isLockedOut && !_showTomorrow) ...[
                     InfoBanner.danger(
                       title: 'Delivery Lockout Active (Past $_lockoutTime IST)',
@@ -485,7 +484,6 @@ class _RiderShellState extends State<RiderShell> {
                     const SizedBox(height: 12),
                   ],
 
-                  // Royal Emerald Shift Progress Hero Card
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -545,7 +543,6 @@ class _RiderShellState extends State<RiderShell> {
                   ),
                   const SizedBox(height: 12),
 
-                  // KPI Row
                   Row(
                     children: [
                       Expanded(child: MetricTile(label: 'Done', value: '$deliveredCount', icon: Icons.check_circle_outline, accentColor: AppColors.success)),
@@ -557,7 +554,6 @@ class _RiderShellState extends State<RiderShell> {
                   ),
                   const SizedBox(height: 14),
 
-                  // Hub Load Summary
                   AppCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

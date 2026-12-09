@@ -2,8 +2,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 
-/// Reusable Royal-framed product thumbnail widget.
-/// Supports Admin-uploaded base64 data URIs, HTTPS URLs, and bundled studio photos.
 class ProductAvatar extends StatelessWidget {
   final String category;
   final String? productName;
