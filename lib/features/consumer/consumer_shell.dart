@@ -59,10 +59,11 @@ class _ConsumerShellState extends State<ConsumerShell> {
             Container(
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
-                color: const Color(0xFF15803D),
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xFF0F3D2E),
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFC9A24D), width: 1.2),
               ),
-              child: const Icon(Icons.water_drop_rounded, color: Colors.white, size: 16),
+              child: const Icon(Icons.water_drop_rounded, color: Color(0xFFC9A24D), size: 16),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -91,7 +92,7 @@ class _ConsumerShellState extends State<ConsumerShell> {
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: Color(0xFFE5E9E7), width: 1)),
+          border: Border(top: BorderSide(color: Color(0xFFE2DAC9), width: 1.1)),
         ),
         child: NavigationBar(
           selectedIndex: _index,

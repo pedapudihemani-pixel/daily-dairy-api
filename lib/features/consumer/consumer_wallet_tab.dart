@@ -348,21 +348,25 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Clean Fresh Green Balance Card
+          // Royal Balance Hero Card
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [AppColors.primary, AppColors.primaryDark],
+                colors: [Color(0xFF154E3B), AppColors.primary, AppColors.primaryDark],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(AppTheme.radius),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: AppColors.royalGold.withValues(alpha: 0.6),
+                width: 1.2,
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.18),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
+                  color: AppColors.primary.withValues(alpha: 0.22),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
@@ -375,13 +379,13 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                     Text(
                       'PREPAID WALLET',
                       style: TextStyle(
-                        color: Colors.white70,
+                        color: AppColors.royalGold,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 1.2,
+                        letterSpacing: 1.8,
                       ),
                     ),
-                    Icon(Icons.account_balance_wallet_outlined, color: Colors.white70, size: 20),
+                    Icon(Icons.workspace_premium, color: AppColors.royalGold, size: 20),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -389,9 +393,9 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                   AppFormatters.rupees(balancePaise),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 32,
+                    fontSize: 34,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
+                    letterSpacing: -0.6,
                   ),
                 ),
                 if (daysCovered != null) ...[
@@ -401,10 +405,10 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                     style: const TextStyle(color: Colors.white70, fontSize: 12.5),
                   ),
                 ],
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
+                    backgroundColor: AppColors.royalGold,
                     foregroundColor: AppColors.primaryDark,
                   ),
                   onPressed: () => _openRazorpayRechargeSheet(offers),
@@ -424,10 +428,7 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
           ],
 
           const SizedBox(height: 20),
-          const SectionHeader(
-            title: 'Wallet Statement',
-            subtitle: 'Every deduction, credit, offer bonus & milestone reward',
-          ),
+          const SectionHeader(title: 'Wallet Statement'),
           const SizedBox(height: 10),
 
           if (txs.isEmpty)

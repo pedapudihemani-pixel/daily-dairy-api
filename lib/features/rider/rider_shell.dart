@@ -391,9 +391,10 @@ class _RiderShellState extends State<RiderShell> {
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
                 color: AppColors.primary,
-                borderRadius: BorderRadius.circular(AppTheme.radius),
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.royalGold, width: 1.2),
               ),
-              child: const Icon(Icons.water_drop_rounded, color: Colors.white, size: 16),
+              child: const Icon(Icons.water_drop_rounded, color: AppColors.royalGold, size: 16),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -484,16 +485,20 @@ class _RiderShellState extends State<RiderShell> {
                     const SizedBox(height: 12),
                   ],
 
-                  // Clean Fresh Green Shift Progress Card
+                  // Royal Emerald Shift Progress Hero Card
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [AppColors.primary, AppColors.primaryDark],
+                        colors: [Color(0xFF15533E), AppColors.primary, AppColors.primaryDark],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
-                      borderRadius: BorderRadius.circular(AppTheme.radius),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppColors.royalGold.withValues(alpha: 0.55),
+                        width: 1.2,
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -504,10 +509,10 @@ class _RiderShellState extends State<RiderShell> {
                             Text(
                               _showTomorrow ? 'TOMORROW ROUTE PREVIEW' : 'MORNING SHIFT PROGRESS',
                               style: const TextStyle(
-                                color: Colors.white70,
+                                color: AppColors.royalGold,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                letterSpacing: 1.1,
+                                letterSpacing: 1.2,
                               ),
                             ),
                             Text(
@@ -522,12 +527,12 @@ class _RiderShellState extends State<RiderShell> {
                         ),
                         const SizedBox(height: 10),
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(AppTheme.radius),
+                          borderRadius: BorderRadius.circular(8),
                           child: LinearProgressIndicator(
                             value: progress,
-                            minHeight: 7,
-                            backgroundColor: Colors.white.withValues(alpha: 0.2),
-                            valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                            minHeight: 8,
+                            backgroundColor: Colors.white.withValues(alpha: 0.16),
+                            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.royalGold),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -557,10 +562,7 @@ class _RiderShellState extends State<RiderShell> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SectionHeader(
-                          title: 'Hub Load Summary',
-                          subtitle: 'Total units to pick up before shift start',
-                        ),
+                        const SectionHeader(title: 'Hub Load Summary'),
                         const SizedBox(height: 10),
                         if (_loadSummary.isEmpty)
                           const Text('No items scheduled for this date.', style: TextStyle(color: AppColors.textSecondary))
@@ -593,10 +595,7 @@ class _RiderShellState extends State<RiderShell> {
 
                   const SizedBox(height: 18),
                   SectionHeader(
-                    title: 'Ordered Stops (${visibleStops.length}/${_stops.length})',
-                    subtitle: _showTomorrow
-                        ? 'Updates live when customers skip before cutoff'
-                        : 'Mark Delivered or Not Delivered at each doorstep',
+                    title: 'Stops (${visibleStops.length}/${_stops.length})',
                   ),
                   const SizedBox(height: 10),
                   Wrap(

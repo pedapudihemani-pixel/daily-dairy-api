@@ -11,25 +11,25 @@
     @font-face { font-family: 'Plus Jakarta Sans'; src: url('/admin/fonts/PlusJakartaSans-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
     @font-face { font-family: 'Plus Jakarta Sans'; src: url('/admin/fonts/PlusJakartaSans-ExtraBold.ttf') format('truetype'); font-weight: 800; font-display: swap; }
     :root {
-      --primary: #15803D;
-      --primary-mid: #16A34A;
-      --primary-dark: #14532D;
-      --primary-light: #ECFDF3;
-      --gold: #D97706;
-      --gold-light: #FEF3C7;
-      --bg: #F5F7F6;
+      --primary: #0F3D2E;
+      --primary-mid: #15533E;
+      --primary-dark: #08241B;
+      --primary-light: #E7F1EC;
+      --gold: #C9A24D;
+      --gold-light: #F7F0DF;
+      --bg: #FBF9F5;
       --card: #FFFFFF;
-      --border: #E5E9E7;
-      --border-strong: #D1D9D5;
-      --text: #111827;
-      --muted: #6B7280;
-      --success: #15803D;
-      --success-bg: #ECFDF3;
-      --danger: #DC2626;
+      --border: #E2DAC9;
+      --border-strong: #D0C4AC;
+      --text: #15221C;
+      --muted: #5D6A63;
+      --success: #157A4F;
+      --success-bg: #E6F4ED;
+      --danger: #C82829;
       --danger-bg: #FEE2E2;
-      --warning: #D97706;
+      --warning: #B4690E;
       --warning-bg: #FEF3C7;
-      --info: #2563EB;
+      --info: #1D4ED8;
       --info-bg: #DBEAFE;
       --radius: 8px;
     }
@@ -94,10 +94,11 @@
     }
     .login-left {
       position: relative; overflow: hidden; padding: 52px 56px;
-      background: linear-gradient(145deg, var(--primary), var(--primary-dark));
+      background: radial-gradient(circle at 22% 18%, #186048 0%, var(--primary) 48%, var(--primary-dark) 100%);
       color: #fff; display: flex; flex-direction: column; justify-content: space-between;
+      border-right: 1.5px solid rgba(201,162,77,0.45);
     }
-    .login-orb { display: none; }
+    .login-orb { position: absolute; border-radius: 50%; pointer-events: none; animation: floatOrb 8s ease-in-out infinite; }
     .orb-1 { width: 320px; height: 320px; top: -90px; left: -90px; background: rgba(201,162,77,0.10); }
     .orb-2 { width: 200px; height: 200px; top: 18%; right: -55px; border: 1.5px solid rgba(201,162,77,0.28); animation-delay: 1.5s; }
     .orb-3 { width: 260px; height: 260px; bottom: -80px; right: 12%; background: rgba(255,255,255,0.04); animation-delay: 2.6s; }
@@ -174,35 +175,36 @@
     /* Shell */
     .app { display: flex; min-height: 100vh; }
     .sidebar {
-      width: 252px; background: var(--card); color: var(--text);
-      display: flex; flex-direction: column; border-right: 1px solid var(--border);
+      width: 260px; background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+      color: #fff; display: flex; flex-direction: column; border-right: 1.5px solid rgba(201,162,77,0.45);
       flex-shrink: 0; position: sticky; top: 0; height: 100vh;
     }
-    .brand { padding: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+    .brand { padding: 22px 20px; border-bottom: 1px solid rgba(201,162,77,0.24); display: flex; align-items: center; gap: 12px; }
     .brand-icon {
-      width: 36px; height: 36px; border-radius: var(--radius); background: var(--primary);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 50%; background: var(--primary-dark);
+      border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .brand h2 { font-size: 16px; font-weight: 800; color: var(--text); letter-spacing: -0.2px; }
-    .brand span { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .brand h2 { font-size: 15px; font-weight: 800; letter-spacing: 2px; }
+    .brand span { font-size: 10px; color: var(--gold); font-weight: 700; letter-spacing: 1.2px; }
 
-    .nav { padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav { padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .nav button {
-      position: relative; background: transparent; color: var(--muted); border: 1px solid transparent;
-      border-radius: var(--radius); padding: 10px 12px; text-align: left; font-size: 13.5px;
+      position: relative; background: transparent; color: rgba(255,255,255,0.78); border: 1px solid transparent;
+      border-radius: var(--radius); padding: 11px 14px; text-align: left; font-size: 13.5px;
       font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px;
-      transition: all 0.16s ease;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .nav button:hover { background: var(--bg); color: var(--text); }
+    .nav button:hover { background: rgba(255,255,255,0.08); color: #fff; transform: translateX(3px); }
     .nav button.active {
-      background: var(--primary-light); color: var(--primary);
-      border-color: rgba(21,128,61,0.18);
+      background: linear-gradient(90deg, rgba(201,162,77,0.22), rgba(201,162,77,0.08));
+      color: var(--gold); border-color: rgba(201,162,77,0.5);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.16);
     }
     .nav button.active::before {
-      content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px;
-      background: var(--primary); border-radius: 0 4px 4px 0;
+      content: ''; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3.5px;
+      background: var(--gold); border-radius: 0 4px 4px 0;
     }
-    .sidebar-foot { padding: 14px; border-top: 1px solid var(--border); }
+    .sidebar-foot { padding: 16px; border-top: 1px solid rgba(255,255,255,0.1); }
 
     .main {
       flex: 1; display: flex; flex-direction: column; min-width: 0;
@@ -362,11 +364,6 @@
   <!-- EXECUTIVE SPLIT-SCREEN LOGIN VIEW -->
   <div id="loginView" class="login-wrap">
     <section class="login-left">
-      <div class="login-orb orb-1"></div>
-      <div class="login-orb orb-2"></div>
-      <div class="login-orb orb-3"></div>
-      <div class="login-orb orb-4"></div>
-
       <div class="login-brand-row">
         <div class="crest">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="#C9A24D"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
@@ -423,7 +420,6 @@
       <div class="login-card">
         <div class="login-card-head">
           <h3>Admin Sign In</h3>
-          <p>Sign in with your authorized operations mobile number</p>
         </div>
         <div class="login-form">
           <div>
@@ -466,11 +462,11 @@
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#C9A24D"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
         </div>
         <div>
-          <h2>Daily Dairy</h2>
-          <span>Admin Console</span>
+          <h2>DAILY DAIRY</h2>
+          <span>ADMIN CONSOLE</span>
         </div>
       </div>
       <nav class="nav">
@@ -500,7 +496,7 @@
         </button>
       </nav>
       <div class="sidebar-foot">
-        <button class="btn btn-outline" style="width:100%" onclick="confirmLogout()">Sign Out</button>
+        <button class="btn btn-gold" style="width:100%" onclick="confirmLogout()">Sign Out</button>
       </div>
     </aside>
 
@@ -818,15 +814,13 @@
 
         <div class="space-between anim-in delay-2">
           <h3 style="font-size:15.5px;font-weight:800">Live Rider Routes</h3>
-          <span style="font-size:12px;color:var(--muted)">Updates automatically as riders mark stops</span>
         </div>
         <div class="grid grid-2">${routesHtml}</div>
 
         <div class="card anim-in delay-3">
           <div class="space-between" style="margin-bottom:14px">
             <div>
-              <h3 style="font-size:15.5px;font-weight:800">Customer Complaint Queue</h3>
-              <span style="font-size:12px;color:var(--muted)">Resolve spoilt, leaked, or missed deliveries with instant wallet refund</span>
+              <h3 style="font-size:15.5px;font-weight:800">Complaint Queue</h3>
             </div>
             <span class="badge ${t.openComplaints > 0 ? 'b-err' : 'b-ok'}">${t.openComplaints} Open</span>
           </div>

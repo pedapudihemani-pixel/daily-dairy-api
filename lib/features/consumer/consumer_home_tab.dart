@@ -254,45 +254,60 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Clean Morning Cutoff Banner
+          // Royal Morning Cutoff Hero Card
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: cutoff.afterCutoff ? AppColors.warningBg : AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(AppTheme.radius),
+              gradient: const LinearGradient(
+                colors: [Color(0xFF15533E), AppColors.primary, AppColors.primaryDark],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: (cutoff.afterCutoff ? AppColors.warning : AppColors.primary).withValues(alpha: 0.25),
+                color: AppColors.royalGold.withValues(alpha: 0.55),
+                width: 1.2,
               ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  cutoff.afterCutoff ? Icons.lock_clock_outlined : Icons.schedule_rounded,
-                  color: cutoff.afterCutoff ? AppColors.warning : AppColors.primary,
-                  size: 20,
+                Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.royalGold.withValues(alpha: 0.45)),
+                  ),
+                  child: Icon(
+                    cutoff.afterCutoff ? Icons.lock_clock_outlined : Icons.schedule_rounded,
+                    color: AppColors.royalGold,
+                    size: 20,
+                  ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         cutoff.afterCutoff
-                            ? 'Past ${cutoff.cutoffTime} IST Cutoff'
-                            : 'Order Cutoff • ${cutoff.cutoffTime} IST',
-                        style: TextStyle(
-                          color: cutoff.afterCutoff ? AppColors.warning : AppColors.primaryDark,
-                          fontSize: 13,
+                            ? 'PAST ${cutoff.cutoffTime} IST CUTOFF'
+                            : 'NIGHTLY CUTOFF • ${cutoff.cutoffTime} IST',
+                        style: const TextStyle(
+                          color: AppColors.royalGold,
+                          fontSize: 11,
                           fontWeight: FontWeight.w700,
+                          letterSpacing: 1.2,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(
                         cutoff.message,
                         style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 12.5,
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
                           height: 1.35,
                         ),
                       ),
@@ -369,12 +384,8 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Empty Glass Bottles Due: ${user.emptyBottlesDue}',
+                        'Empty Bottles Due: ${user.emptyBottlesDue}',
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
-                      ),
-                      const Text(
-                        'Leave rinsed bottles outside for your morning rider.',
-                        style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -388,7 +399,6 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
           // Active Subscriptions
           SectionHeader(
             title: 'Your Subscriptions',
-            subtitle: 'Skip tomorrow, pause for vacation, or adjust quantity',
             trailing: TextButton.icon(
               onPressed: () => widget.onNavigateToTab(1),
               icon: const Icon(Icons.add, size: 18),
@@ -490,7 +500,7 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
           // Active Offers Strip
           if (offers.isNotEmpty) ...[
             const SizedBox(height: 20),
-            const SectionHeader(title: 'Available Offers', subtitle: 'Server-verified savings applied automatically'),
+            const SectionHeader(title: 'Available Offers'),
             const SizedBox(height: 8),
             for (final o in offers)
               Padding(
@@ -623,11 +633,7 @@ class _ConsumerHomeTabState extends State<ConsumerHomeTab> {
                 ),
             ],
           ),
-          const SizedBox(height: 6),
-          const Text(
-            'Vacation pauses freeze your streak safely without resetting it.',
-            style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
-          ),
+          const SizedBox(height: 2),
         ],
       ),
     );
