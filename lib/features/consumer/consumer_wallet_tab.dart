@@ -247,7 +247,44 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                     selected: {paymentMethod},
                     onSelectionChanged: (s) => setModalState(() => paymentMethod = s.first),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 12),
+
+                  // Published Razorpay Test Credentials Box (Dummy Data Only)
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.royalGoldLight,
+                      borderRadius: BorderRadius.circular(AppTheme.radius),
+                      border: Border.all(color: AppColors.royalGold.withValues(alpha: 0.45)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'RAZORPAY TEST DETAILS (NO REAL MONEY)',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.0,
+                            color: Color(0xFF8C6214),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          paymentMethod.startsWith('UPI')
+                              ? 'Test UPI ID: success@razorpay'
+                              : 'Test Card: 4111 1111 1111 1111  •  Exp: 12/29  •  CVV: 123',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
                   PrimaryButton(
                     label: 'Pay ₹$selectedRupees via Razorpay',
                     icon: Icons.verified_user_outlined,
@@ -255,7 +292,6 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                     onPressed: () async {
                       setModalState(() => processing = true);
                       try {
-                        // Step 1: Create order on backend (secret never leaves backend)
                         final order = await widget.app.api.post('/api/payments/razorpay/order', {
                           'amountPaise': selectedRupees * 100,
                           if (selectedOfferCode != null && previewErr == null) 'offerCode': selectedOfferCode,
@@ -264,7 +300,6 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                         final mode = order['mode'] as String?;
                         _pendingMethod = paymentMethod;
 
-                        // Step 2A: If real Razorpay Test Mode keys are active on backend, open official Razorpay SDK
                         if (mode == 'razorpay_test_live' && _razorpay != null) {
                           if (ctx.mounted) Navigator.pop(ctx);
                           final user = widget.app.currentUser;
@@ -274,6 +309,16 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                             'order_id': order['razorpayOrderId'],
                             'name': 'Daily Dairy',
                             'description': 'Prepaid Milk Wallet Recharge',
+                            'remember_customer': false,
+                            'send_sms_hash': false,
+                            'method': {
+                              'upi': true,
+                              'card': true,
+                              'netbanking': false,
+                              'wallet': false,
+                              'emi': false,
+                              'paylater': false,
+                            },
                             'prefill': {
                               'contact': user?.phone ?? '9876543210',
                               'email': '${user?.phone ?? 'customer'}@dailydairy.test',
@@ -283,7 +328,6 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                           return;
                         }
 
-                        // Step 2B: Fallback test-mode completion using same server-side HMAC verification
                         final verified = await widget.app.api.post('/api/payments/razorpay/test-complete', {
                           'razorpayOrderId': order['razorpayOrderId'],
                           'paymentMethod': paymentMethod,
@@ -310,6 +354,46 @@ class _ConsumerWalletTabState extends State<ConsumerWalletTab> {
                         );
                       }
                     },
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: processing
+                        ? null
+                        : () async {
+                            setModalState(() => processing = true);
+                            try {
+                              final order = await widget.app.api.post('/api/payments/razorpay/order', {
+                                'amountPaise': selectedRupees * 100,
+                                if (selectedOfferCode != null && previewErr == null) 'offerCode': selectedOfferCode,
+                              });
+                              final verified = await widget.app.api.post('/api/payments/razorpay/test-complete', {
+                                'razorpayOrderId': order['razorpayOrderId'],
+                                'paymentMethod': paymentMethod,
+                              });
+                              if (!ctx.mounted) return;
+                              Navigator.pop(ctx);
+                              final credited = (verified['creditedPaise'] as num?)?.toInt() ?? 0;
+                              final bonus = (verified['bonusPaise'] as num?)?.toInt() ?? 0;
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Test payment verified! Credited ${AppFormatters.rupees(credited)}${bonus > 0 ? ' + ${AppFormatters.rupees(bonus)} offer bonus' : ''}.',
+                                  ),
+                                ),
+                              );
+                              await _load();
+                              widget.onRecharged();
+                            } catch (e) {
+                              setModalState(() => processing = false);
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(e.toString()), backgroundColor: AppColors.danger),
+                              );
+                            }
+                          },
+                    icon: const Icon(Icons.bolt_rounded, size: 18),
+                    label: Text('Instant Test Pay ₹$selectedRupees (No OTP)'),
                   ),
                 ],
               ),
